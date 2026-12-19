@@ -31,26 +31,26 @@ Dock.DockPanelView {
                 width: parent.width
                 horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
-                text: dockPanel.controller ? dockPanel.controller.connectionStatusText() : "桥接不可用"
+                text: dockPanel.controller ? dockPanel.controller.connectionStatusText() : "Bridge unavailable"
             }
 
             Row {
                 spacing: 8
                 FlatButton {
                     width: 100
-                    text: "启动桥接"
+                    text: "Start Bridge"
                     enabled: !!dockPanel.controller && !dockPanel.controller.bridgeRunning
                     onClicked: dockPanel.controller.startBridge("dock start button")
                 }
                 FlatButton {
                     width: 72
-                    text: "重连"
+                    text: "Reconnect"
                     enabled: !!dockPanel.controller && dockPanel.controller.bridgeRunning
                     onClicked: dockPanel.controller.restartBridge()
                 }
                 FlatButton {
                     width: 72
-                    text: "停止"
+                    text: "Stop"
                     enabled: !!dockPanel.controller && dockPanel.controller.bridgeRunning
                     onClicked: dockPanel.controller.shutdown()
                 }
@@ -61,7 +61,7 @@ Dock.DockPanelView {
                 horizontalAlignment: Text.AlignLeft
                 opacity: 0.75
                 text: "127.0.0.1:8766" + (dockPanel.controller && dockPanel.controller.connectionAttempts
-                      ? "    ·    连接尝试 " + dockPanel.controller.connectionAttempts + " 次" : "")
+                      ? "    ·    Attempt " + dockPanel.controller.connectionAttempts + "" : "")
             }
 
             StyledTextLabel {
@@ -69,8 +69,8 @@ Dock.DockPanelView {
                 horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 text: dockPanel.controller && dockPanel.controller.bridgeRunning
-                      ? "关闭面板后桥接仍会运行。要断开连接，请点击“停止”。"
-                      : "点击“启动桥接”即可连接当前窗口。"
+                      ? "The bridge stays active when this panel closes. Click Stop to disconnect."
+                      : "Click Start Bridge to connect this window."
             }
         }
     }

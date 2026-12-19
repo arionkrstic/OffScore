@@ -40,11 +40,23 @@ RecentScoresModel::RecentScoresModel(QObject* parent)
 {
 }
 
+void RecentScoresModel::loadLocal()
+{
+    m_localOnly = true;
+    load();
+}
+
 void RecentScoresModel::load()
 {
     reloadRecentScores();
 
     recentFilesController()->recentFilesListChanged().onReceive(this, [this](const RecentFilesChange& change) {
+        // A path change can move a score into or out of the local list.
+        if (m_localOnly) {
+            reloadRecentScores();
+            return;
+        }
+
         if (const RecentFilePrepended* prepended = std::get_if<RecentFilePrepended>(&change)) {
             prependItem(prepended->file);
         } else if (const RecentFilePathChanged* pathChanged = std::get_if<RecentFilePathChanged>(&change)) {
@@ -84,6 +96,9 @@ void RecentScoresModel::reloadRecentScores()
     items.push_back(noResultsFoundItem);
 
     for (const RecentFile& file : recentScores) {
+        if (m_localOnly && configuration()->isCloudProject(file.path)) {
+            continue;
+        }
         items.push_back(makeItem(file));
     }
 
@@ -156,8 +171,7 @@ QVariantMap RecentScoresModel::makeItem(const RecentFile& file) const
     obj[PATH_KEY] = file.path.toQString();
     obj[SUFFIX_KEY] = QString::fromStdString(suffix);
     obj[FILE_SIZE_KEY] = fileSizeString;
-    obj[IS_CLOUD_KEY] = configuration()->isCloudProject(file.path);
-    obj[CLOUD_SCORE_ID_KEY] = configuration()->cloudScoreIdFromPath(file.path);
+    obj[IS_CLOUD_KEY] = false;
     obj[TIME_SINCE_MODIFIED_KEY] = DataFormatter::formatTimeSince(io::FileInfo(file.path).lastModified().date()).toQString();
     obj[IS_CREATE_NEW_KEY] = false;
     obj[IS_NO_RESULTS_FOUND_KEY] = false;

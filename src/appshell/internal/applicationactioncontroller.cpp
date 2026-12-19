@@ -51,10 +51,9 @@ void ApplicationActionController::init()
 {
     dispatcher()->reg(this, "quit", [this](const ActionData& args) {
         bool isAllInstances = args.count() > 0 ? args.arg<bool>(0) : true;
-        muse::io::path_t installatorPath = args.count() > 1 ? args.arg<muse::io::path_t>(1) : "";
 
-        QTimer::singleShot(0, [this, isAllInstances, installatorPath]() {
-            quit(isAllInstances, installatorPath);
+        QTimer::singleShot(0, [this, isAllInstances]() {
+            quit(isAllInstances);
         });
     });
 
@@ -67,9 +66,6 @@ void ApplicationActionController::init()
     dispatcher()->reg(this, "about-musescore", this, &ApplicationActionController::openAboutDialog);
     dispatcher()->reg(this, "about-qt", this, &ApplicationActionController::openAboutQtDialog);
     dispatcher()->reg(this, "about-musicxml", this, &ApplicationActionController::openAboutMusicXMLDialog);
-    dispatcher()->reg(this, "online-handbook", this, &ApplicationActionController::openOnlineHandbookPage);
-    dispatcher()->reg(this, "ask-help", this, &ApplicationActionController::openAskForHelpPage);
-    dispatcher()->reg(this, "accessibility-statement", this, &ApplicationActionController::openAccessibilityStatementPage);
     dispatcher()->reg(this, "preference-dialog", this, &ApplicationActionController::openPreferencesDialog);
 
     dispatcher()->reg(this, "revert-factory", this, &ApplicationActionController::revertToFactorySettings);
@@ -103,7 +99,7 @@ bool ApplicationActionController::eventFilter(QObject* watched, QEvent* event)
             const QFileOpenEvent* openEvent = static_cast<const QFileOpenEvent*>(event);
             const QUrl url = openEvent->url();
 
-            if (projectFilesController()->isUrlSupported(url)) {
+            if (url.isLocalFile() && projectFilesController()->isUrlSupported(url)) {
                 if (startupScenario()->startupCompleted()) {
                     dispatcher()->dispatch("file-open", ActionData::make_arg1<QUrl>(url));
                 } else {
@@ -141,21 +137,19 @@ QWindow* ApplicationActionController::qWindow() const
 
 ApplicationActionController::DragTarget ApplicationActionController::dragTarget(const QUrl& url) const
 {
+    if (!url.isLocalFile()) {
+        return DragTarget::Unknown;
+    }
     if (projectFilesController()->isUrlSupported(url)) {
         return DragTarget::ProjectFile;
-    } else if (url.isLocalFile()) {
-        muse::io::path_t filePath = url.toLocalFile();
-        if (muse::audio::synth::isSoundFont(filePath)) {
-            return DragTarget::SoundFont;
-        } else if (extensionInstaller()->isFileSupported(filePath)) {
-            return DragTarget::Extension;
-        } else {
-            bool scorePageWithProjectOpen = interactive()->currentUri().val == NOTATION_URI
-                                            && globalContext()->currentProject() != nullptr;
-            if (!scorePageWithProjectOpen && convertFileToScoreScenario()->isFileSupported(filePath)) {
-                return DragTarget::ConvertibleFile;
-            }
-        }
+    }
+
+    const muse::io::path_t filePath = url.toLocalFile();
+    if (muse::audio::synth::isSoundFont(filePath)) {
+        return DragTarget::SoundFont;
+    }
+    if (extensionInstaller()->isFileSupported(filePath)) {
+        return DragTarget::Extension;
     }
     return DragTarget::Unknown;
 }
@@ -212,17 +206,6 @@ bool ApplicationActionController::onDropEvent(QDropEvent* event)
                     extensionInstaller()->installExtension(filePath);
                 });
         } break;
-        case DragTarget::ConvertibleFile: {
-            muse::io::paths_t paths;
-            for (const QUrl& u : urls) {
-                if (u.isLocalFile()) {
-                    paths.push_back(muse::io::path_t(u.toLocalFile()));
-                }
-            }
-            async::Async::call(this, [this, paths]() {
-                    convertFileToScoreScenario()->convertFiles(paths);
-                });
-        } break;
         case DragTarget::Unknown:
             shouldBeHandled = false;
             break;
@@ -240,7 +223,7 @@ bool ApplicationActionController::onDropEvent(QDropEvent* event)
     return false;
 }
 
-bool ApplicationActionController::quit(bool isAllInstances, const muse::io::path_t& installerPath)
+bool ApplicationActionController::quit(bool isAllInstances)
 {
     if (m_quiting) {
         return false;
@@ -257,14 +240,6 @@ bool ApplicationActionController::quit(bool isAllInstances, const muse::io::path
 
     if (isAllInstances) {
         multiwindowsProvider()->quitForAll();
-    }
-
-    if (multiwindowsProvider()->windowCount() == 1 && !installerPath.empty()) {
-#if defined(Q_OS_LINUX)
-        interactive()->revealInFileBrowser(installerPath);
-#else
-        interactive()->openUrl(QUrl::fromLocalFile(installerPath.toQString()));
-#endif
     }
 
     if (multiwindowsProvider()->windowCount() > 1) {
@@ -300,30 +275,13 @@ void ApplicationActionController::openAboutDialog()
 
 void ApplicationActionController::openAboutQtDialog()
 {
-    QApplication::aboutQt();
+    // Qt's standard dialog includes external links.
+    interactive()->info(muse::trc("appshell", "About Qt"), std::string("Qt ") + qVersion());
 }
 
 void ApplicationActionController::openAboutMusicXMLDialog()
 {
     interactive()->open("musescore://about/musicxml");
-}
-
-void ApplicationActionController::openOnlineHandbookPage()
-{
-    std::string handbookUrl = configuration()->handbookUrl();
-    interactive()->openUrl(handbookUrl);
-}
-
-void ApplicationActionController::openAskForHelpPage()
-{
-    std::string askForHelpUrl = configuration()->askForHelpUrl();
-    interactive()->openUrl(askForHelpUrl);
-}
-
-void ApplicationActionController::openAccessibilityStatementPage()
-{
-    std::string accessibilityStatementUrl = configuration()->accessibilityStatementUrl();
-    interactive()->openUrl(accessibilityStatementUrl);
 }
 
 void ApplicationActionController::openPreferencesDialog()

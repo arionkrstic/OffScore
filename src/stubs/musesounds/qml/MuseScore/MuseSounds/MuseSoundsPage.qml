@@ -32,6 +32,6 @@ Rectangle {
 
     StyledTextLabel {
         anchors.centerIn: parent
-        text: "MuseSounds Page Stub"
+        text: qsTrc("playback", "Select installed sounds in the Mixer.")
     }
 }

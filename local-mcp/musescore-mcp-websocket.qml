@@ -20,7 +20,8 @@ MuseScore {
     property int connectionGeneration: 0
     property double connectingSince: 0
     property double lastReplyAt: 0
-    property var healthRequest: null
+    property var qmlSocket: null
+    property string transportError: ""
     property string observedScoreId: ""
     property var selectionState: ({
         startStaff: 0,
@@ -40,21 +41,19 @@ MuseScore {
         onTriggered: root.pollBridge()
     }
 
-    Timer {
-        id: healthTimeout
-        interval: 3000
-        repeat: false
-        onTriggered: root.abortHealthRequest()
-    }
-
-    function scoreMetadata() {
-        var score = curScore;
+    function observeCurrentScore(score) {
         var scoreId = BridgeState.observeScore(score);
         if (observedScoreId !== (scoreId || "")) {
             observedScoreId = scoreId || "";
             // Clear only our cache; starting/reconnecting never changes selection.
             selectionState = {startStaff: 0, endStaff: 1, startTick: 0, elements: []};
         }
+        return scoreId;
+    }
+
+    function scoreMetadata() {
+        var score = curScore;
+        var scoreId = observeCurrentScore(score);
         if (!score) return null;
         return {
             scoreId: scoreId,
@@ -78,25 +77,19 @@ MuseScore {
     }
 
     function connectionStatusText() {
-        if (!bridgeRunning) return "桥接已停止";
-        if (registrationConfirmed) return observedScoreId ? "已连接当前乐谱" : "已连接，等待打开乐谱";
-        if (socketId >= 0) return "正在注册桥接…";
-        if (socketConnecting) return "正在连接本地服务…";
-        return "正在等待本地服务响应…";
+        if (root.transportError) return root.transportError;
+        if (!bridgeRunning) return "Bridge stopped";
+        if (registrationConfirmed) return observedScoreId ? "Score connected" : "Connected; waiting for a score";
+        if (socketId >= 0) return "Registering bridge…";
+        if (socketConnecting) return "Connecting locally…";
+        return "Waiting for local broker…";
     }
 
     function sendPacket(packet) {
         if (!bridgeRunning || socketId < 0) return;
-        api.websocket.send(socketId, JSON.stringify(packet));
-    }
-
-    function abortHealthRequest() {
-        healthTimeout.stop();
-        var request = healthRequest;
-        healthRequest = null;
-        if (request) {
-            try { request.abort(); } catch (e) {}
-        }
+        var text = JSON.stringify(packet);
+        if (root.qmlSocket) root.qmlSocket.sendTextMessage(text);
+        else api.websocket.send(socketId, text);
     }
 
     function disconnectSocket() {
@@ -107,7 +100,12 @@ MuseScore {
         socketId = -1;
         socketConnecting = false;
         lastReplyAt = 0;
-        if (previousId >= 0) {
+        if (root.qmlSocket) {
+            var socket = root.qmlSocket;
+            root.qmlSocket = null;
+            socket.active = false;
+            socket.destroy();
+        } else if (previousId >= 0) {
             try { api.websocket.close(previousId); } catch (e) {}
         }
     }
@@ -120,6 +118,7 @@ MuseScore {
             catch (e) { console.log("MuseScore MCP previous bridge cleanup: " + e.toString()); }
         }
         BridgeState.activeBridge = root;
+        root.transportError = "";
         bridgeRunning = true;
         connectionAttempts = 0;
         bridgeTimer.start();
@@ -235,7 +234,6 @@ MuseScore {
         console.log("MuseScore MCP shutdown");
         bridgeRunning = false;
         bridgeTimer.stop();
-        abortHealthRequest();
         disconnectSocket();
         if (BridgeState.activeBridge === root) BridgeState.activeBridge = null;
     }
@@ -247,23 +245,25 @@ MuseScore {
         var generation = ++connectionGeneration;
         connectionAttempts += 1;
         console.log("MuseScore MCP socket attempt " + connectionAttempts + ", generation=" + generation);
+        // Outbound clients only. Neither transport accepts a host from a command.
+        var url = "ws://127.0.0.1:8766/plugin";
         try {
-            api.websocket.open("ws://127.0.0.1:8766/plugin", function(id) {
+            if (typeof api === "undefined" || !api.websocket || typeof api.websocket.open !== "function") {
+                openQmlBroker(url, generation);
+                return;
+            }
+            api.websocket.open(url, function(id) {
                 console.log("MuseScore MCP socket connected, generation=" + generation);
                 if (!bridgeRunning || generation !== connectionGeneration) {
                     try { api.websocket.close(id); } catch (e) {}
                     return;
                 }
-                socketConnecting = false;
-                socketId = id;
-                lastReplyAt = Date.now();
                 api.websocket.onMessage(id, function(message) {
                     if (bridgeRunning && generation === connectionGeneration && id === socketId) {
                         processBrokerMessage(message);
                     }
                 });
-                console.log("MuseScore MCP registering instance");
-                sendPacket({type: "register", instanceId: BridgeState.instanceId, score: safeScoreMetadata()});
+                registerSocket(id);
             });
         } catch (e) {
             socketConnecting = false;
@@ -271,30 +271,42 @@ MuseScore {
         }
     }
 
-    function probeBroker() {
-        if (!bridgeRunning || healthRequest || socketConnecting || socketId >= 0) return;
-        // The native WebSocket API has no error callback and returns no ID on
-        // failed connection. Probe first to avoid opening sockets while absent.
-        var request = new XMLHttpRequest();
-        healthRequest = request;
-        request.onreadystatechange = function() {
-            if (request.readyState !== XMLHttpRequest.DONE || healthRequest !== request) return;
-            healthRequest = null;
-            healthTimeout.stop();
-            if (!bridgeRunning || request.status !== 200) return;
-            try {
-                var health = JSON.parse(request.responseText);
-                if (health.service === "musescore-mcp-broker" && health.version === 1) openBroker();
-            } catch (e) {
-                // Another service on this port must not receive score metadata.
-            }
-        };
+    function registerSocket(id) {
+        socketConnecting = false;
+        socketId = id;
+        lastReplyAt = Date.now();
+        sendPacket({type: "register", instanceId: BridgeState.instanceId, score: safeScoreMetadata()});
+    }
+
+    // Linux builds may omit MUSE_MODULE_NETWORK_WEBSOCKET. Load Qt's optional
+    // client lazily so a missing QML module never breaks the native client.
+    function openQmlBroker(url, generation) {
         try {
-            request.open("GET", "http://127.0.0.1:8766/health");
-            healthTimeout.start();
-            request.send();
+            var socket = Qt.createQmlObject(
+                'import QtWebSockets; WebSocket {' +
+                ' signal connectedToBroker(); signal disconnectedFromBroker();' +
+                ' onStatusChanged: {' +
+                '   if (status === WebSocket.Open) connectedToBroker();' +
+                '   else if (status === WebSocket.Error || status === WebSocket.Closed) disconnectedFromBroker();' +
+                ' } }', root, "MCPWebSocket");
+            root.qmlSocket = socket;
+            socket.url = url;
+            socket.connectedToBroker.connect(function() {
+                if (bridgeRunning && generation === connectionGeneration && socketConnecting)
+                    registerSocket(0); // Native IDs are positive.
+            });
+            socket.textMessageReceived.connect(function(message) {
+                if (bridgeRunning && generation === connectionGeneration && socketId === 0)
+                    processBrokerMessage(message);
+            });
+            socket.disconnectedFromBroker.connect(function() {
+                if (generation === connectionGeneration) disconnectSocket();
+            });
+            socket.active = true;
         } catch (e) {
-            abortHealthRequest();
+            shutdown();
+            root.transportError = "WebSocket unavailable. Enable MuseScore WebSocket support or install the QtWebSockets QML module.";
+            console.warn("MuseScore MCP: " + e.toString());
         }
     }
 
@@ -316,9 +328,6 @@ MuseScore {
             console.log("MuseScore MCP connect timeout; invalidating old callback");
             disconnectSocket();
         }
-        // The native WebSocket connection works independently of QML HTTP
-        // callbacks. Reuse it for recovery, with the existing generation guard
-        // closing any stale connection before it can register or handle edits.
         openBroker();
     }
 
@@ -330,16 +339,29 @@ MuseScore {
             return;
         }
         if (!packet || typeof packet !== "object") return;
-        if (packet.type === "registered" || packet.type === "pong") {
-            if (packet.type === "registered") registrationConfirmed = true;
+        if (packet.type === "registered") {
+            if (packet.instanceId !== BridgeState.instanceId) {
+                disconnectSocket();
+                return;
+            }
+            registrationConfirmed = true;
+            lastReplyAt = Date.now();
+            return;
+        }
+        if (!registrationConfirmed) return;
+        if (packet.type === "pong") {
             lastReplyAt = Date.now();
             return;
         }
         if (packet.type !== "command" || packet.id === undefined || !packet.command) return;
         var command = packet.command;
-        var metadata = scoreMetadata();
-        var currentScoreId = metadata ? metadata.scoreId : null;
-        if (command.expectedScoreId !== undefined && command.expectedScoreId !== currentScoreId) {
+        // Routing needs identity only; descriptive metadata can be unavailable
+        // while a score is initializing.
+        var currentScoreId = observeCurrentScore(curScore);
+        // A ping or opening a file in an empty window needs no existing score.
+        var untargeted = command.expectedScoreId === undefined &&
+            (command.action === "ping" || (command.action === "openScore" && !currentScoreId));
+        if (!untargeted && (!currentScoreId || command.expectedScoreId !== currentScoreId)) {
             sendPacket({type: "response", id: packet.id, result: {
                 status: "error", code: "score_changed",
                 message: "The score in this MuseScore instance changed. Select the score again before issuing commands."
@@ -4516,8 +4538,10 @@ MuseScore {
         // opens a blocking error dialog. Native copies are made in Python from
         // a verified clean MSCZ file; never route those formats here.
         var formats = ["musicxml", "mxl", "pdf", "mid"];
-        if (typeof params.path !== "string" ||
-                !/^([A-Za-z]:[\\/]|\/)/.test(params.path) ||
+        // A drive-qualified path is relative on Linux. The native writer
+        // accepts it verbatim, so reject it before it reaches the exporter.
+        var absolutePath = Qt.platform && Qt.platform.os === "linux" ? /^\// : /^([A-Za-z]:[\\/]|\/)/;
+        if (typeof params.path !== "string" || !absolutePath.test(params.path) ||
                 formats.indexOf(params.format) < 0) {
             return {error: "An absolute output path and supported format are required."};
         }

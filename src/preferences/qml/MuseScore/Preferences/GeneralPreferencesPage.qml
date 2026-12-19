@@ -36,10 +36,6 @@ PreferencesPage {
 
     GeneralPreferencesModel {
         id: preferencesModel
-
-        onReceivingUpdateForCurrentLanguage: function(current, total, status) {
-            languagesSection.setUpdateProgress(current, total, status)
-        }
     }
 
     Column {
@@ -47,8 +43,6 @@ PreferencesPage {
         spacing: root.sectionsSpacing
 
         LanguagesSection {
-            id: languagesSection
-
             languages: preferencesModel.languages
             currentLanguageCode: preferencesModel.currentLanguageCode
             restartRequired: preferencesModel.restartRequired
@@ -59,10 +53,6 @@ PreferencesPage {
             onLanguageSelected: function(languageCode) {
                 preferencesModel.currentLanguageCode = languageCode
             }
-
-            onCheckForUpdateRequested: {
-                preferencesModel.checkUpdateForCurrentLanguage()
-            }
         }
 
         SeparatorLine { }
@@ -72,15 +62,6 @@ PreferencesPage {
 
             navigation.section: root.navigationSection
             navigation.order: root.navigationOrderStart + 2
-        }
-
-        SeparatorLine { }
-
-        WelcomeDialogSection {
-            model: preferencesModel
-
-            navigation.section: root.navigationSection
-            navigation.order: root.navigationOrderStart + 3
         }
 
         /*
@@ -119,20 +100,5 @@ PreferencesPage {
                 preferencesModel.oscPort = port
             }
         }*/
-
-        SeparatorLine { }
-
-        AutomaticUpdateSection {
-            isAppUpdatable: preferencesModel.isAppUpdatable()
-            needCheckForNewAppVersion: preferencesModel.needCheckForNewAppVersion
-            museScorePrivacyPolicyUrl: preferencesModel.museScorePrivacyPolicyUrl()
-
-            navigation.section: root.navigationSection
-            navigation.order: root.navigationOrderStart + 4
-
-            onNeedCheckForNewAppVersionChangeRequested: function(check) {
-                preferencesModel.needCheckForNewAppVersion = check
-            }
-        }
     }
 }

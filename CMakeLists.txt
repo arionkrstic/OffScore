@@ -64,6 +64,7 @@ set(MUSE_APP_BUILD_MODE "dev" CACHE STRING "Build mode")
 
 set(MUSESCORE_REVISION "" CACHE STRING "Build revision")
 
+option(MUE_OFFLINE "Use stubs for online services and disable automatic downloads" ON)
 include(${MUSE_FRAMEWORK_SRC_PATH}/cmake/MuseDeclareOptions.cmake)
 
 # Modules (alphabetical order please)
@@ -107,9 +108,10 @@ option(MUE_BUILD_INSPECTOR_QML "Build inspector QML" ${MUE_BUILD_INSPECTOR_MODUL
 option(MUE_BUILD_INSTRUMENTSSCENE_MODULE "Build instruments scene module" ON) 
 option(MUE_BUILD_INSTRUMENTSSCENE_QML "Build instruments scene QML" ${MUE_BUILD_INSTRUMENTSSCENE_MODULE})
 
-option(MUE_BUILD_MUSESOUNDS_MODULE "Build MuseSounds module" ON)
-option(MUE_BUILD_MUSESOUNDS_QML "Build musesounds QML" ${MUE_BUILD_MUSESOUNDS_MODULE})
-option(MUE_BUILD_MUSESOUNDS_TESTS "Build musesounds tests" ${MUE_BUILD_MUSESOUNDS_MODULE})
+# The online catalog is separate from local MuseSampler playback. Home imports its QML stub.
+cmake_dependent_option(MUE_BUILD_MUSESOUNDS_MODULE "Build MuseSounds catalog and update checks" ON "NOT MUE_OFFLINE" OFF)
+option(MUE_BUILD_MUSESOUNDS_QML "Build musesounds QML" ON)
+cmake_dependent_option(MUE_BUILD_MUSESOUNDS_TESTS "Build musesounds tests" ON "MUE_BUILD_MUSESOUNDS_MODULE" OFF)
 
 option(MUE_BUILD_NOTATION_MODULE "Build notation module" ON) 
 option(MUE_BUILD_NOTATION_TESTS "Build notation tests" ${MUE_BUILD_NOTATION_MODULE})
@@ -135,7 +137,7 @@ option(MUE_BUILD_PROJECT_TESTS "Build project tests" ${MUE_BUILD_PROJECT_MODULE}
 option(MUE_BUILD_MACOS_INTEGRATION "Build macOS integration module" ON)
 
 # === Setup ===
-option(MUE_DOWNLOAD_SOUNDFONT "Download the latest soundfont version as part of the build process" ON)
+cmake_dependent_option(MUE_DOWNLOAD_SOUNDFONT "Download the latest soundfont version as part of the build process" ON "NOT MUE_OFFLINE" OFF)
 
 # === Pack ===
 option(MUE_RUN_LRELEASE "Generate .qm files" ON)

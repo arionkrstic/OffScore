@@ -32,7 +32,7 @@ class Client:
 @pytest.fixture
 def launcher(tmp_path, monkeypatch):
     executable = tmp_path / "MuseScore test.exe"
-    executable.write_bytes(b"not executable")
+    executable.touch(mode=0o700)
     client = Client()
     service = ScoreLauncher(
         client, executable, tmp_path / "runtime", 0.1, 0.001
@@ -524,6 +524,7 @@ def test_executable_discovery_with_sanitized_stdio_environment(
 ):
     launcher.executable = None
     for variable in (
+        "MUSESCORE_BIN",
         "MUSESCORE_EXECUTABLE",
         "ProgramFiles",
         "ProgramFiles(x86)",
@@ -543,6 +544,7 @@ def test_executable_discovery_with_sanitized_stdio_environment(
 def test_explicit_executable_environment_takes_priority(launcher, monkeypatch):
     expected = Path(launcher.executable)
     launcher.executable = None
+    monkeypatch.delenv("MUSESCORE_BIN", raising=False)
     monkeypatch.setenv("MUSESCORE_EXECUTABLE", str(expected))
     assert launcher._find_executable() == expected
 

@@ -116,10 +116,4 @@ struct SoundProfile {
 };
 
 using SoundProfilesMap = std::map<SoundProfileName, SoundProfile>;
-
-enum OnlineSoundsShowProgressBarMode {
-    Always = 0,
-    DuringPlayback,
-    Never,
-};
 }

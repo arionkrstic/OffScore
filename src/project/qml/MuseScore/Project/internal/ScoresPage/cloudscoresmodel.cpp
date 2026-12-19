@@ -42,6 +42,12 @@ CloudScoresModel::CloudScoresModel(QObject* parent)
 
 void CloudScoresModel::load()
 {
+    // The shared QML type can still be instantiated without the online scenarios.
+    if (!deleteCloudScoreScenario()) {
+        m_totalItems = 0;
+        return;
+    }
+
     auto onUserAuthorizedChanged = [this](bool authorized) {
         if (authorized) {
             setState(State::Loading);
@@ -88,6 +94,10 @@ void CloudScoresModel::load()
 
 void CloudScoresModel::reload()
 {
+    if (!deleteCloudScoreScenario()) {
+        return;
+    }
+
     if (m_requestState != RequestState::Idle) {
         m_requestState = RequestState::PendingStale;
         m_queuedRefreshPage.reset();

@@ -11,10 +11,9 @@ import uuid
 from copy import copy
 from pathlib import Path
 
-import websockets
 from fastmcp.exceptions import ToolError
 
-from .websocket_client import MuseScoreClient
+from .websocket_client import MuseScoreClient, local_connect, local_uri
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -27,7 +26,7 @@ class MultiMuseScoreClient(MuseScoreClient):
     ) -> None:
         """Configure the local broker and start with an empty selection."""
         self.port = port
-        self.uri = f"ws://127.0.0.1:{port}/client"
+        self.uri = local_uri("127.0.0.1", port) + "/client"
         self.autostart = autostart
         self.timeout = timeout
         self.selected_instance = None
@@ -136,7 +135,7 @@ class MultiMuseScoreClient(MuseScoreClient):
         request_id = uuid.uuid4().hex
         # A new connection per request makes concurrent calls independent. Once a
         # command is sent it is never replayed: a missing reply may follow an edit.
-        async with websockets.connect(
+        async with local_connect(
             self.uri, open_timeout=3, max_size=16 * 1024 * 1024
         ) as ws:
             await ws.send(

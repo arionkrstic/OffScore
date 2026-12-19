@@ -35,10 +35,6 @@ StyledDialogView {
     contentHeight: 312
     contentWidth: 456
 
-    AboutModel {
-        id: aboutModel
-    }
-
     ColumnLayout {
         anchors.fill: parent
         spacing: 30
@@ -69,45 +65,9 @@ StyledDialogView {
                 StyledTextLabel {
                     width: parent.width
 
-                    text: qsTrc("appshell/about", "Copyright © 2004-2021 the Contributors to the MusicXML Specification, published by the Music Notation Community Group under the W3C Community Final Specification Agreement (FSA):")
+                    text: qsTrc("appshell/about", "Copyright © 2004-2021 the Contributors to the MusicXML Specification, published by the Music Notation Community Group under the W3C Community Final Specification Agreement (FSA).")
                     wrapMode: Text.WordWrap
-                    maximumLineCount: 3
-                }
-
-                StyledTextLabel {
-                    width: parent.width
-
-                    text: {
-                        var license = "<a href='%1'>%2</a>"
-                        var musicXMLLicenseUrl = aboutModel.musicXMLLicenseUrl()
-                        return license.arg(musicXMLLicenseUrl.url).arg(musicXMLLicenseUrl.displayName)
-                    }
-                    wrapMode: Text.WordWrap
-                    maximumLineCount: 3
-                }
-            }
-
-            Column {
-                Layout.fillWidth: true
-                spacing: 12
-
-                StyledTextLabel {
-                    width: parent.width
-                    text: qsTrc("appshell/about", "A human-readable summary is available:")
-                    wrapMode: Text.WordWrap
-                    maximumLineCount: 3
-                }
-
-                StyledTextLabel {
-                    width: parent.width
-
-                    text: {
-                        var license = "<a href='%1'>%2</a>"
-                        var musicXMLLicenseDeedUrl = aboutModel.musicXMLLicenseDeedUrl()
-                        return license.arg(musicXMLLicenseDeedUrl.url).arg(musicXMLLicenseDeedUrl.displayName)
-                    }
-                    wrapMode: Text.WordWrap
-                    maximumLineCount: 3
+                    maximumLineCount: 5
                 }
             }
         }

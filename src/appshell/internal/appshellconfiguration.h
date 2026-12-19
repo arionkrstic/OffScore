@@ -33,7 +33,6 @@
 #include "project/iprojectconfiguration.h"
 #include "notation/inotationconfiguration.h"
 #include "playback/iplaybackconfiguration.h"
-#include "languages/ilanguagesconfiguration.h"
 
 #include "iappshellconfiguration.h"
 
@@ -47,7 +46,6 @@ class AppShellConfiguration : public IAppShellConfiguration, public muse::Contex
     muse::GlobalInject<project::IProjectConfiguration> projectConfiguration;
     muse::GlobalInject<notation::INotationConfiguration> notationConfiguration;
     muse::GlobalInject<playback::IPlaybackConfiguration> playbackConfiguration;
-    muse::GlobalInject<muse::languages::ILanguagesConfiguration> languagesConfiguration;
     muse::ContextInject<muse::IApplication> application = { this };
 
 public:
@@ -59,16 +57,6 @@ public:
     bool hasCompletedFirstLaunchSetup() const override;
     void setHasCompletedFirstLaunchSetup(bool has) override;
 
-    bool welcomeDialogShowOnStartup() const override;
-    void setWelcomeDialogShowOnStartup(bool show) override;
-    muse::async::Notification welcomeDialogShowOnStartupChanged() const override;
-
-    std::string welcomeDialogLastShownVersion() const override;
-    void setWelcomeDialogLastShownVersion(const std::string& version) override;
-
-    int welcomeDialogLastShownIndex() const override;
-    void setWelcomeDialogLastShownIndex(int index) override;
-
     StartupModeType startupModeType() const override;
     void setStartupModeType(StartupModeType type) override;
     muse::async::Notification startupModeTypeChanged() const override;
@@ -76,15 +64,6 @@ public:
     muse::io::path_t startupScorePath() const override;
     void setStartupScorePath(const muse::io::path_t& scorePath) override;
     muse::async::Notification startupScorePathChanged() const override;
-
-    std::string handbookUrl() const override;
-    std::string askForHelpUrl() const override;
-    std::string accessibilityStatementUrl() const override;
-    std::string museScoreUrl() const override;
-    std::string museScoreForumUrl() const override;
-    std::string museScoreContributionUrl() const override;
-    std::string musicXMLLicenseUrl() const override;
-    std::string musicXMLLicenseDeedUrl() const override;
 
     std::string museScoreVersion() const override;
     std::string museScoreRevision() const override;
@@ -110,10 +89,6 @@ public:
     muse::Ret setSessionProjectsPaths(const muse::io::paths_t& paths) override;
 
 private:
-    std::string utmParameters(const std::string& utmMedium) const;
-
-    std::string currentLanguageCode() const;
-
     muse::io::path_t sessionDataPath() const;
     muse::io::path_t sessionFilePath() const;
 
@@ -123,8 +98,6 @@ private:
     muse::io::paths_t parseSessionProjectsPaths(const QByteArray& json) const;
 
     QString m_preferencesDialogCurrentPageId;
-
-    muse::async::Notification m_welcomeDialogShowOnStartupChanged;
 
     muse::async::Notification m_startupModeTypeChanged;
     muse::async::Notification m_startupScorePathChanged;

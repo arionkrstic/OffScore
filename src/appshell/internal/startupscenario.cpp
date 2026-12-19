@@ -36,7 +36,6 @@ using namespace muse;
 using namespace muse::actions;
 
 static const muse::UriQuery FIRST_LAUNCH_SETUP_URI("musescore://firstLaunchSetup?floating=true");
-static const muse::UriQuery WELCOME_DIALOG_URI("musescore://welcomedialog");
 
 static StartupModeType modeTypeTromString(const std::string& str)
 {
@@ -99,25 +98,12 @@ const mu::project::ProjectFile& StartupScenario::startupScoreFile() const
 
 void StartupScenario::setStartupScoreFile(const std::optional<project::ProjectFile>& file)
 {
-    m_startupScoreFile = file ? file.value() : project::ProjectFile();
+    m_startupScoreFile = file && file->url.isLocalFile() ? *file : project::ProjectFile();
 }
 
 void StartupScenario::runOnSplashScreen()
 {
     TRACEFUNC;
-
-    if (multiwindowsProvider()->windowCount() != 1) {
-        registerAudioPlugins();
-        return;
-    }
-
-    if (appUpdateScenario() && appUpdateScenario()->needCheckForUpdate()) {
-        appUpdateScenario()->checkForUpdate(/*manual*/ false);
-    }
-
-    if (museSoundsUpdateScenario() && museSoundsUpdateScenario()->needCheckForUpdate()) {
-        museSoundsUpdateScenario()->checkForUpdate(/*manual*/ false);
-    }
 
     registerAudioPlugins();
 }
@@ -218,105 +204,8 @@ void StartupScenario::onStartupPageOpened(StartupModeType modeType)
     } break;
     }
 
-    m_activeUpdateCheckCount = 0;
-
-    if (appUpdateScenario() && appUpdateScenario()->checkInProgress()) {
-        m_activeUpdateCheckCount++;
-        appUpdateScenario()->checkInProgressChanged().onNotify(this, [this, modeType]() {
-            appUpdateScenario()->checkInProgressChanged().disconnect(this);
-            m_activeUpdateCheckCount--;
-            showStartupDialogsIfNeed(modeType);
-        }, Asyncable::Mode::SetReplace);
-    }
-
-    if (museSoundsUpdateScenario() && museSoundsUpdateScenario()->checkInProgress()) {
-        m_activeUpdateCheckCount++;
-        museSoundsUpdateScenario()->checkInProgressChanged().onNotify(this, [this, modeType]() {
-            museSoundsUpdateScenario()->checkInProgressChanged().disconnect(this);
-            m_activeUpdateCheckCount--;
-            showStartupDialogsIfNeed(modeType);
-        }, Asyncable::Mode::SetReplace);
-    }
-
-    showStartupDialogsIfNeed(modeType);
-}
-
-void StartupScenario::showStartupDialogsIfNeed(StartupModeType modeType)
-{
-    TRACEFUNC;
-
-    if (m_activeUpdateCheckCount != 0) {
-        return;
-    }
-
-    //! NOTE: The welcome dialog should not show if the first launch setup has not been completed, or if we're going
-    //! to show a MuseSounds update dialog (see ProjectActionsController::doFinishOpenProject). MuseSampler's update
-    //! dialog should be shown after the welcome dialog.
-    const auto showWelcomeDialogAndSamplerUpdateIfNeed = [this, modeType]() {
-        if (!configuration()->hasCompletedFirstLaunchSetup()) {
-            interactive()->open(FIRST_LAUNCH_SETUP_URI);
-            return;
-        }
-
-        const Version welcomeDialogLastShownVersion(configuration()->welcomeDialogLastShownVersion());
-        const Version currentMuseScoreVersion(configuration()->museScoreVersion());
-        if (welcomeDialogLastShownVersion < currentMuseScoreVersion) {
-            configuration()->setWelcomeDialogShowOnStartup(true); // override user preference
-            configuration()->setWelcomeDialogLastShownIndex(-1); // reset
-        }
-
-        const bool shouldCheckForMuseSamplerUpdate = modeType == StartupModeType::StartEmpty
-                                                     || modeType == StartupModeType::StartWithNewScore;
-
-        if (shouldShowWelcomeDialog(modeType)) {
-            interactive()->open(WELCOME_DIALOG_URI).onResolve(this, [this, shouldCheckForMuseSamplerUpdate](const Val&) {
-                configuration()->setWelcomeDialogLastShownVersion(configuration()->museScoreVersion());
-
-                if (shouldCheckForMuseSamplerUpdate) {
-                    checkAndShowMuseSamplerStatusIfNeed();
-                }
-            });
-        } else if (shouldCheckForMuseSamplerUpdate) {
-            checkAndShowMuseSamplerStatusIfNeed();
-        }
-    };
-
-    if (!appUpdateScenario() || !appUpdateScenario()->hasUpdate()) {
-        showWelcomeDialogAndSamplerUpdateIfNeed();
-        return;
-    }
-
-    auto promise = appUpdateScenario()->showUpdate();
-    promise.onResolve(this, [showWelcomeDialogAndSamplerUpdateIfNeed](const Ret& ret) {
-        if (ret.code() == static_cast<int>(Ret::Code::Ok)) {
-            return; // OK means the user wants to close and complete installation - don't show any more dialogs...
-        }
-        showWelcomeDialogAndSamplerUpdateIfNeed();
-    });
-}
-
-bool StartupScenario::shouldShowWelcomeDialog(StartupModeType modeType) const
-{
-    if (!configuration()->welcomeDialogShowOnStartup()) {
-        return false;
-    }
-
-    if (multiwindowsProvider()->windowCount() != 1) {
-        return false;
-    }
-
-    if (museSoundsUpdateScenario() && museSoundsUpdateScenario()->hasUpdate()) {
-        return false;
-    }
-
-    const Uri& startupUri = startupPageUri(modeType);
-    return interactive()->currentUri().val == startupUri;
-}
-
-void StartupScenario::checkAndShowMuseSamplerStatusIfNeed()
-{
-    if (museSamplerCheckStatusScenario() && !museSamplerCheckStatusScenario()->alreadyChecked()) {
-        museSamplerCheckStatusScenario()->checkAndShowStatusIfNeed();
+    if (!configuration()->hasCompletedFirstLaunchSetup()) {
+        interactive()->open(FIRST_LAUNCH_SETUP_URI);
     }
 }
 
@@ -337,7 +226,6 @@ void StartupScenario::restoreLastSession()
         } else {
             removeProjectsUnsavedChanges(configuration()->sessionProjectsPaths());
             sessionsManager()->reset();
-            checkAndShowMuseSamplerStatusIfNeed();
         }
     });
 }

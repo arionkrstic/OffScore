@@ -32,8 +32,11 @@ def musescore_data_dirs() -> List[Path]:
     if os.environ.get("MUSESCORE_DATA_DIR"):
         return [Path(os.environ["MUSESCORE_DATA_DIR"])]
     home = Path.home()
+    data_home = Path(os.environ.get("XDG_DATA_HOME", ""))
+    if not data_home.is_absolute():
+        data_home = home / ".local" / "share"
     dirs = [
-        home / ".local" / "share" / "MuseScore" / "MuseScore4",
+        data_home / "MuseScore" / "MuseScore4",
         home / "Library" / "Application Support" / "MuseScore" / "MuseScore4",
     ]
     if os.environ.get("LOCALAPPDATA"):

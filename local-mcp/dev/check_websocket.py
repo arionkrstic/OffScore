@@ -17,7 +17,7 @@ import asyncio
 import json
 import logging
 
-import websockets
+from src.client.websocket_client import local_connect
 
 from src.utils.lilypond_converter import json_to_lilypond
 
@@ -30,9 +30,9 @@ async def test_websocket() -> None:
     Prints the elements of the first measure and the whole score as LilyPond. A
     refused connection or another error is printed, not raised.
     """
-    uri = "ws://localhost:8765"
+    uri = "ws://127.0.0.1:8765"
     try:
-        async with websockets.connect(uri) as websocket:
+        async with local_connect(uri) as websocket:
             print("Connected to MuseScore WebSocket.")
 
             # Request score analysis

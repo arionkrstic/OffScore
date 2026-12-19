@@ -26,6 +26,26 @@ install (DIRECTORY
     PATTERN ".*" EXCLUDE
     )
 
+if (OS_IS_LIN)
+    set(MCP_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../local-mcp")
+    set(MCP_PLUGIN_DIR "${Mscore_SHARE_NAME}${Mscore_INSTALL_NAME}plugins")
+
+    # The legacy action URI depends on the installed path and filename.
+    install(FILES "${MCP_SOURCE_DIR}/musescore-mcp-websocket.qml"
+        DESTINATION "${MCP_PLUGIN_DIR}"
+        RENAME musescore-mcp-multi.qml
+    )
+    install(FILES
+        "${MCP_SOURCE_DIR}/mcp-dock-panel.qml"
+        "${MCP_SOURCE_DIR}/MuseScoreBridgeState.js"
+        DESTINATION "${MCP_PLUGIN_DIR}"
+    )
+    install(FILES "${MCP_SOURCE_DIR}/LICENSE"
+        DESTINATION "${MCP_PLUGIN_DIR}"
+        RENAME musescore-mcp-LICENSE
+    )
+endif()
+
 install (DIRECTORY
     extensions
     DESTINATION ${Mscore_SHARE_NAME}${Mscore_INSTALL_NAME}

@@ -34,8 +34,6 @@ qt_add_qml_module(appshell_qml
         FirstLaunchSetup/firstlaunchsetupmodel.h
         FirstLaunchSetup/themespagemodel.cpp
         FirstLaunchSetup/themespagemodel.h
-        FirstLaunchSetup/tutorialspagemodel.cpp
-        FirstLaunchSetup/tutorialspagemodel.h
         maintoolbarmodel.cpp
         maintoolbarmodel.h
         mainwindowtitleprovider.cpp
@@ -44,10 +42,6 @@ qt_add_qml_module(appshell_qml
         notationpagemodel.h
         notationstatusbarmodel.cpp
         notationstatusbarmodel.h
-        PublishPage/publishtoolbarmodel.cpp
-        PublishPage/publishtoolbarmodel.h
-        welcomedialogmodel.cpp
-        welcomedialogmodel.h
     QML_FILES
         AboutDialog.qml
         AboutMusicXMLDialog.qml
@@ -66,27 +60,18 @@ qt_add_qml_module(appshell_qml
         DevTools/Settings/SettingsPage.qml
         FirstLaunchSetup/FirstLaunchSetupDialog.qml
         FirstLaunchSetup/Page.qml
-        FirstLaunchSetup/PlaybackPage.qml
         FirstLaunchSetup/ThemesPage.qml
-        FirstLaunchSetup/TutorialsPage.qml
         HomePage/HomeMenu.qml
         HomePage/HomePage.qml
         HomePage/PluginsPage.qml
         MainToolBar.qml
         NotationPage/NotationPage.qml
         NotationPage/NotationStatusBar.qml
-        NotationReviewPage/NotationReviewPage.qml
-        NotationReviewPage/ReviewNotationView.qml
         platform/AppButtonBackground.qml
         platform/AppMenuBar.qml
         platform/PlatformMenuBar.qml
-        PublishPage/PublishPage.qml
-        PublishPage/PublishToolBar.qml
-        WelcomeDialog.qml
         WindowContent.qml
     RESOURCES
-        FirstLaunchSetup/resources/MuseSounds.png
-        FirstLaunchSetup/resources/VideoTutorials.png
         resources/mu_logo.svg
     IMPORTS
         TARGET muse_ui_qml
@@ -145,17 +130,8 @@ endif(NOT OS_IS_MAC)
 
 fixup_qml_module_dependencies(appshell_qml)
 
-# Not adding this to the QML module because it isn't really part of the QML code
-qt_add_resources(appshell_qml appshell_qml_resources
-    PREFIX
-        /
-    FILES
-        resources/OnlineSoundsPreview.gif
-)
-
 # Necessary for the auto-generated sources
 target_include_directories(appshell_qml PRIVATE
     DevTools/Settings
     FirstLaunchSetup
-    PublishPage
 )

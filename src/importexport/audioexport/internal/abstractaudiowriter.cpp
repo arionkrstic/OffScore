@@ -140,33 +140,19 @@ Ret AbstractAudioWriter::doWriteAndWait(INotationPtr notation,
 
 void AbstractAudioWriter::doWrite(const QString& path, const SoundTrackFormat& format)
 {
-    const std::string processingOnlineSoundsMsg = trc("iex_audio", "Processing online sounds…");
-
     auto restoreState = [this]() {
         playbackController()->setIsExportingAudio(false);
         playbackController()->setNotation(globalContext()->currentNotation());
     };
 
-    auto sendProgress = [this, processingOnlineSoundsMsg](int64_t current, int64_t total, SaveSoundTrackStage stage) {
-        switch (stage) {
-        case SaveSoundTrackStage::ProcessingOnlineSounds:
-            m_progress.progress(current, total, processingOnlineSoundsMsg);
-            break;
-        case SaveSoundTrackStage::WritingSoundTrack:
-        case SaveSoundTrackStage::Unknown:
-            m_progress.progress(current, total);
-            break;
-        }
-    };
-
     playback()->sequenceIdList()
-    .onResolve(this, [this, path, format, sendProgress, restoreState](const TrackSequenceIdList& sequenceIdList) {
+    .onResolve(this, [this, path, format, restoreState](const TrackSequenceIdList& sequenceIdList) {
         m_progress.start();
 
         for (const TrackSequenceId sequenceId : sequenceIdList) {
             playback()->saveSoundTrackProgressChanged(sequenceId)
-            .onReceive(this, [sendProgress](int64_t current, int64_t total, SaveSoundTrackStage stage) {
-                sendProgress(current, total, stage);
+            .onReceive(this, [this](int64_t current, int64_t total, SaveSoundTrackStage) {
+                m_progress.progress(current, total);
             });
 
             playback()->saveSoundTrack(sequenceId, muse::io::path_t(path), std::move(format))

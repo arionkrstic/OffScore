@@ -203,19 +203,3 @@ void PlaybackControllerStub::setNotation(notation::INotationPtr)
 void PlaybackControllerStub::setIsExportingAudio(bool)
 {
 }
-
-const std::map<muse::audio::TrackId, muse::audio::AudioResourceMeta>& PlaybackControllerStub::onlineSounds() const
-{
-    static const std::map<muse::audio::TrackId, muse::audio::AudioResourceMeta> dummy;
-    return dummy;
-}
-
-muse::async::Notification PlaybackControllerStub::onlineSoundsChanged() const
-{
-    return {};
-}
-
-muse::Progress PlaybackControllerStub::onlineSoundsProcessingProgress() const
-{
-    return {};
-}

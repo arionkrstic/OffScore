@@ -88,9 +88,5 @@ public:
 
     void setNotation(notation::INotationPtr notation) override;
     void setIsExportingAudio(bool exporting) override;
-
-    const std::map<muse::audio::TrackId, muse::audio::AudioResourceMeta>& onlineSounds() const override;
-    muse::async::Notification onlineSoundsChanged() const override;
-    muse::Progress onlineSoundsProcessingProgress() const override;
 };
 }

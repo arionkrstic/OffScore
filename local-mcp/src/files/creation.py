@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import uuid
 import xml.etree.ElementTree as ET
@@ -235,20 +236,28 @@ class ScoreLauncher:
         self._pending = {}
 
     def _find_executable(self) -> Path:
-        configured = self.executable or os.environ.get("MUSESCORE_EXECUTABLE")
+        configured = (
+            self.executable
+            or os.environ.get("MUSESCORE_BIN")
+            or os.environ.get("MUSESCORE_EXECUTABLE")
+        )
         if configured:
             candidate = Path(configured).expanduser()
             if not candidate.is_absolute() or not candidate.is_file():
                 raise ValueError(
                     "MuseScore executable must be an absolute path to an existing file."
                 )
+            if os.name != "nt" and not os.access(candidate, os.X_OK):
+                raise ValueError(
+                    f"MuseScore binary is not executable: {candidate}"
+                )
             return candidate
-        bases = [
-            Path(value)
-            for variable in ("ProgramFiles", "ProgramFiles(x86)")
-            if (value := os.environ.get(variable))
-        ]
         if os.name == "nt":
+            bases = [
+                Path(value)
+                for variable in ("ProgramFiles", "ProgramFiles(x86)")
+                if (value := os.environ.get(variable))
+            ]
             # MCP stdio clients may omit ordinary environment variables. The
             # standard install location must also work in that minimal env.
             system_drive = Path(os.environ.get("SystemDrive", "C:") + "/")
@@ -256,22 +265,22 @@ class ScoreLauncher:
                 system_drive / name
                 for name in ("Program Files", "Program Files (x86)")
             )
-        for base in bases:
-            candidate = base / "MuseScore 4" / "bin" / "MuseScore4.exe"
-            if candidate.is_file():
-                return candidate
-        for command in (
-            "MuseScore4",
-            "mscore4",
-            "musescore4",
-            "musescore",
-            "mscore",
-        ):
+            for base in bases:
+                candidate = base / "MuseScore 4" / "bin" / "MuseScore4.exe"
+                if candidate.is_file():
+                    return candidate
+        commands = ["MuseScore4", "mscore4", "musescore4", "musescore"]
+        if sys.platform == "linux":
+            commands.insert(0, "mscore")
+        else:
+            commands.append("mscore")
+        for command in commands:
             candidate = shutil.which(command)
             if candidate:
-                return Path(candidate)
+                return Path(candidate).absolute()
         raise RuntimeError(
-            "MuseScore executable was not found. Set MUSESCORE_EXECUTABLE to its absolute path."
+            "MuseScore executable was not found. Set MUSESCORE_BIN "
+            "(or MUSESCORE_EXECUTABLE) to its absolute path."
         )
 
     @staticmethod

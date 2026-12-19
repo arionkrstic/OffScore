@@ -125,8 +125,6 @@ TEST_F(Audio_RpcPackerTests, AudioResourceMetaList)
             { u"museUID", String::fromStdString(std::to_string(1234567)) },
         };
 
-        meta.attributes.insert(std::make_pair(u"isOnline", String::number(1)));
-
         origin.push_back(meta);
     }
 

@@ -57,10 +57,6 @@ public:
     void setUserSoundFontDirectories(const io::paths_t& paths) override;
     async::Channel<io::paths_t> soundFontDirectoriesChanged() const override;
 
-    bool autoProcessOnlineSoundsInBackground() const override;
-    void setAutoProcessOnlineSoundsInBackground(bool process) override;
-    async::Channel<bool> autoProcessOnlineSoundsInBackgroundChanged() const override;
-
     bool useSoundFontLowPassFilter() const override;
     void setUseSoundFontLowPassFilter(bool value) override;
     async::Channel<bool> useSoundFontLowPassFilterChanged() const override;

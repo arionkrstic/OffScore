@@ -25,7 +25,6 @@
 
 #include <QApplication>
 #include <QClipboard>
-#include <QUrl>
 
 using namespace mu::appshell;
 
@@ -47,42 +46,6 @@ QString AboutModel::museScoreRevision() const
     return QString::fromStdString(configuration()->museScoreRevision());
 }
 
-QVariantMap AboutModel::museScoreUrl() const
-{
-    QUrl museScoreUrl(QString::fromStdString(configuration()->museScoreUrl()));
-    return makeUrl(museScoreUrl, false);
-}
-
-QVariantMap AboutModel::museScoreForumUrl() const
-{
-    QUrl museScoreForumUrl(QString::fromStdString(configuration()->museScoreForumUrl()));
-    return makeUrl(museScoreForumUrl);
-}
-
-QVariantMap AboutModel::museScoreContributionUrl() const
-{
-    QUrl museScoreContributionUrl(QString::fromStdString(configuration()->museScoreContributionUrl()));
-    return makeUrl(museScoreContributionUrl);
-}
-
-QVariantMap AboutModel::museScorePrivacyPolicyUrl() const
-{
-    QUrl museScorePrivacyPolicyUrl(QString::fromStdString(updateConfiguration()->museScorePrivacyPolicyUrl()));
-    return makeUrl(museScorePrivacyPolicyUrl);
-}
-
-QVariantMap AboutModel::musicXMLLicenseUrl() const
-{
-    QUrl musicXMLLicenseUrl(QString::fromStdString(configuration()->musicXMLLicenseUrl()));
-    return makeUrl(musicXMLLicenseUrl);
-}
-
-QVariantMap AboutModel::musicXMLLicenseDeedUrl() const
-{
-    QUrl musicXMLLicenseDeedUrl(QString::fromStdString(configuration()->musicXMLLicenseDeedUrl()));
-    return makeUrl(musicXMLLicenseDeedUrl);
-}
-
 void AboutModel::copyRevisionToClipboard() const
 {
     QApplication::clipboard()->setText(
@@ -100,13 +63,4 @@ void AboutModel::copyRevisionToClipboard() const
 void AboutModel::toggleDevMode()
 {
     globalConfiguration()->setDevModeEnabled(!globalConfiguration()->devModeEnabled());
-}
-
-QVariantMap AboutModel::makeUrl(const QUrl& url, bool showPath) const
-{
-    QVariantMap urlMap;
-    urlMap["url"] = url.toString();
-    urlMap["displayName"] = showPath ? url.host() + url.path() : url.host();
-
-    return urlMap;
 }

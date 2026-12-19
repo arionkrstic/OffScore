@@ -80,6 +80,10 @@ void ReviewScoreQualityModel::skipFeedback()
 
 std::optional<int> ReviewScoreQualityModel::currentScoreId() const
 {
+    if (!convertFileToScoreService()) {
+        return std::nullopt;
+    }
+
     INotationProjectPtr project = globalContext()->currentProject();
     IF_ASSERT_FAILED(project && project->cloudInfo().isValid()) {
         return std::nullopt;

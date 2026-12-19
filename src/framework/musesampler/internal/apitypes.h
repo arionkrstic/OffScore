@@ -396,8 +396,6 @@ typedef void (* ms_set_logging_callback)(ms_logging_callback callback);
 
 typedef bool (* ms_Instrument_is_online)(ms_InstrumentInfo);
 
-typedef void (* ms_MuseSampler_set_score_id)(ms_MuseSampler ms, const char* score_id);
-
 typedef struct ms_SyllableEvent2
 {
     const char* _text;
@@ -407,63 +405,16 @@ typedef struct ms_SyllableEvent2
 
 typedef ms_Result (* ms_MuseSampler_add_track_syllable_event_2)(ms_MuseSampler ms, ms_Track track, ms_SyllableEvent2 evt);
 
-typedef enum ms_RenderingState
-{
-    ms_RenderingState_Rendering,
-    ms_RenderingState_ErrorRendering,
-    ms_RenderingState_ErrorNetwork,
-    ms_RenderingState_ErrorFileIO,
-    ms_RenderingState_ErrorTimeOut,
-    ms_RenderingState_ErrorLimitReached,
-    ms_RenderingState_OutOfRange,
-} ms_RenderingState;
-
-typedef struct ms_RenderRangeInfo
-{
-    long long _start_us;
-    long long _end_us;
-    ms_RenderingState _state;
-} ms_RenderRangeInfo;
-
-typedef struct ms_RenderRangeInfo2
-{
-    long long _start_us;
-    long long _end_us;
-    ms_RenderingState _state;
-    const char* _error_message; // possibly null
-} ms_RenderRangeInfo2;
-
-typedef void* ms_RenderingRangeList;
-
-typedef ms_RenderRangeInfo (* ms_RenderProgressInfo_get_next)(ms_RenderingRangeList range_list);
-
-typedef void (* ms_MuseSampler_set_auto_render_interval)(ms_MuseSampler ms, double interval_seconds);
-typedef void (* ms_MuseSampler_trigger_render)(ms_MuseSampler ms);
-typedef void (* ms_MuseSampler_clear_online_cache)(ms_MuseSampler ms);
-
 typedef ms_Result (* ms_MuseSampler_add_audition_cc_event)(ms_MuseSampler ms, ms_Track track, int cc, float value);
 
 typedef ms_Result (* ms_MuseSampler_add_track_note_event_6)(ms_MuseSampler ms, ms_Track track, ms_NoteEvent_5 evt, long long& event_id);
 typedef ms_Result (* ms_MuseSampler_start_audition_note_5)(ms_MuseSampler ms, ms_Track track, ms_AuditionStartNoteEvent_5 evt);
 // ------------------------------------------------------------
 
-// Added in 0.103
-typedef void (* ms_rendering_state_changed_callback)(void* user_data, ms_RenderingRangeList list, int num_ranges);
-typedef void (* ms_MuseSampler_set_rendering_state_changed_callback)(ms_MuseSampler ms, ms_rendering_state_changed_callback callback,
-                                                                     void* user_data);
-// ------------------------------------------------------------
-
-// added in v0.104
-typedef ms_RenderRangeInfo2 (* ms_RenderProgressInfo2_get_next)(ms_RenderingRangeList range_list);
-// ------------------------------------------------------------
-
 // added in v0.105
 typedef ms_Result (* ms_init_2)();
 typedef ms_Result (* ms_deinit)();
 
-typedef void (* ms_MuseSampler_set_lazy_render)(ms_MuseSampler ms, bool enabled);
-typedef void (* ms_MuseSampler_set_rendering_state_changed_callback_2)(ms_MuseSampler ms, ms_rendering_state_changed_callback callback,
-                                                                       void* user_data);
 // ------------------------------------------------------------
 
 // added in v0.106
@@ -477,7 +428,6 @@ using TrackList = std::vector<ms_Track>;
 struct InstrumentInfo {
     int instrumentId = -1;
     ms_InstrumentInfo msInstrument = nullptr;
-    bool isOnline = false;
 
     bool isValid() const
     {
@@ -505,5 +455,4 @@ using DynamicEvent = ms_DynamicsEvent_2;
 using PedalEvent = ms_PedalEvent_2;
 using NoteEvent = ms_NoteEvent_5;
 using SyllableEvent = ms_SyllableEvent2;
-using RenderRangeInfo = ms_RenderRangeInfo2;
 }

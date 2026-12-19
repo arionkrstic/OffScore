@@ -1,7 +1,13 @@
 """The MCP server, which connects the MCP tools to the MuseScore plugin."""
 
 import logging
+import os
 import sys
+
+if __name__ == "__main__":
+    # Disable optional tracing before FastMCP imports OpenTelemetry. Don't
+    # change the embedding application's environment when imported as a module.
+    os.environ["OTEL_SDK_DISABLED"] = "true"
 
 from fastmcp import FastMCP
 
@@ -97,4 +103,4 @@ mcp = create_server(client)
 
 # Main entry point
 if __name__ == "__main__":
-    mcp.run(show_banner=False)
+    mcp.run(transport="stdio", show_banner=False)

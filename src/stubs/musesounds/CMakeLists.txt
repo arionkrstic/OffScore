@@ -25,16 +25,12 @@ target_sources(musesounds PRIVATE
     musesoundsstubmodule.h
     musesoundscheckupdatescenariostub.cpp
     musesoundscheckupdatescenariostub.h
-    musesoundscheckupdateservicestub.cpp
-    musesoundscheckupdateservicestub.h
     musesamplercheckstatusscenariostub.cpp
     musesamplercheckstatusscenariostub.h
-    musesamplercheckstatusservicestub.cpp
-    musesamplercheckstatusservicestub.h
     musehublauncherstub.cpp
     musehublauncherstub.h
 )
 
-if (MUE_BUILD_MUSESOUNDS_QML)
+if (MUE_BUILD_APPSHELL_QML)
     add_subdirectory(qml/MuseScore/MuseSounds)
 endif()

@@ -27,9 +27,33 @@
 
 #include "networkerrors.h"
 
+#if defined(Q_OS_LINUX)
+#include <QNetworkProxy>
+#include "loopback.h"
+#endif
+
 using namespace muse;
 using namespace muse::network;
 using namespace muse::async;
+
+#if defined(Q_OS_LINUX)
+static bool isLocalRequest(const QUrl& url)
+{
+    if (!url.isValid()) {
+        return false;
+    }
+
+    if (url.isLocalFile() || url.scheme() == "qrc") {
+        return url.authority().isEmpty() || (url.isLocalFile() && url.authority() == "localhost");
+    }
+
+    if (url.scheme() != "http" && url.scheme() != "https") {
+        return false;
+    }
+
+    return url.host() == "localhost" || isLoopbackLiteral(url.host().toStdString());
+}
+#endif
 
 static bool openDevice(QIODevicePtr& device, QIODevice::OpenModeFlag flags)
 {
@@ -84,6 +108,9 @@ NetworkManager::NetworkManager(QObject* parent)
     : QObject(parent)
 {
     m_manager = new QNetworkAccessManager(this);
+#if defined(Q_OS_LINUX)
+    m_manager->setProxy(QNetworkProxy::NoProxy);
+#endif
     m_manager->setTransferTimeout(); // Use Qt's default timeout (30s)
 }
 
@@ -125,6 +152,13 @@ RetVal<Progress> NetworkManager::execRequest(RequestType requestType, const QUrl
                                              OutgoingDeviceVar outgoingData,
                                              const RequestHeaders& headers)
 {
+#if defined(Q_OS_LINUX)
+    // Reject before opening (and potentially truncating) the caller's devices.
+    if (!isLocalRequest(url)) {
+        return RetVal<Progress>::make_ret((int)Err::NetworkError);
+    }
+#endif
+
     if (std::holds_alternative<QIODevicePtr>(outgoingData)) {
         if (!openDevice(std::get<QIODevicePtr>(outgoingData), QIODevice::ReadOnly)) {
             return RetVal<Progress>::make_ret((int)Err::FiledOpenIODeviceRead);
@@ -202,7 +236,22 @@ RetVal<Progress> NetworkManager::execRequest(RequestType requestType, const QUrl
 QNetworkRequest NetworkManager::prepareRequest(const QUrl& url, const RequestHeaders& headers) const
 {
     QNetworkRequest request(url);
+#if defined(Q_OS_LINUX)
+    // Neither name resolution nor an automatic redirect may escape the allowlist.
+    if (url.host() == "localhost") {
+        QUrl localUrl(url);
+        if (url.isLocalFile()) {
+            localUrl.setHost(QString());
+        } else {
+            localUrl.setHost("127.0.0.1");
+            request.setPeerVerifyName(url.host());
+        }
+        request.setUrl(localUrl);
+    }
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+#else
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, true);
+#endif
 
     RequestHeaders _headers = headers;
     if (_headers.isEmpty()) {

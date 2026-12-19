@@ -28,8 +28,6 @@ using namespace mu::appshell;
 
 static const QString HOME_PAGE("musescore://home");
 static const QString NOTATION_PAGE("musescore://notation");
-static const QString NOTATION_REVIEW_PAGE("musescore://notation/review");
-static const QString PUBLISH_PAGE("musescore://publish");
 static const QString DEVTOOLS_PAGE("musescore://devtools");
 
 static const QString TITLE_KEY("title");
@@ -37,23 +35,13 @@ static const QString URI_KEY("uri");
 static const QString IS_TITLE_BOLD_KEY("isTitleBold");
 static const QString IS_CHECKED_KEY("isChecked");
 
-static bool isNotationPageUri(const QString& uri)
-{
-    return uri == NOTATION_PAGE || uri == NOTATION_REVIEW_PAGE;
-}
-
-static bool isItemChecked(const QString& itemUri, const QString& currentUri)
-{
-    return itemUri == currentUri || (isNotationPageUri(itemUri) && isNotationPageUri(currentUri));
-}
-
 inline QVariantMap buildItem(const QString& title, const QString& uri, const QString& currentUri)
 {
     QVariantMap item;
     item[TITLE_KEY] = title;
     item[URI_KEY] = uri;
     item[IS_TITLE_BOLD_KEY] = false;
-    item[IS_CHECKED_KEY] = isItemChecked(uri, currentUri);
+    item[IS_CHECKED_KEY] = uri == currentUri;
 
     return item;
 }
@@ -104,7 +92,6 @@ void MainToolBarModel::load()
     m_items.clear();
     m_items << buildItem(muse::qtrc("appshell", "Home"), HOME_PAGE, m_currentUri);
     m_items << buildItem(muse::qtrc("appshell", "Score"), NOTATION_PAGE, m_currentUri);
-    m_items << buildItem(muse::qtrc("appshell", "Publish"), PUBLISH_PAGE, m_currentUri);
 
     if (globalConfiguration()->devModeEnabled()) {
         m_items << buildItem(muse::qtrc("appshell", "DevTools"), DEVTOOLS_PAGE, m_currentUri);
@@ -141,12 +128,11 @@ void MainToolBarModel::updateNotationPageItem()
     for (int i = 0; i < m_items.size(); ++i) {
         QVariantMap& item = m_items[i];
 
-        if (isNotationPageUri(item[URI_KEY].toString())) {
-            item[URI_KEY] = QString::fromStdString(projectFilesController()->resolveNotationPageUri().toString());
+        if (item[URI_KEY].toString() == NOTATION_PAGE) {
             item[IS_TITLE_BOLD_KEY] = context()->currentProject() != nullptr;
 
             QModelIndex modelIndex = index(i);
-            emit dataChanged(modelIndex, modelIndex, { UriRole, IsTitleBoldRole });
+            emit dataChanged(modelIndex, modelIndex, { IsTitleBoldRole });
 
             break;
         }
@@ -159,7 +145,7 @@ void MainToolBarModel::updateCheckedState()
         QVariantMap& item = m_items[i];
 
         QVariant& checkedValue = item[IS_CHECKED_KEY];
-        bool checked = isItemChecked(item[URI_KEY].toString(), m_currentUri);
+        bool checked = item[URI_KEY].toString() == m_currentUri;
         if (checkedValue.toBool() == checked) {
             continue;
         }

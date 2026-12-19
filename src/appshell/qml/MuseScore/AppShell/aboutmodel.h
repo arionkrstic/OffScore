@@ -27,11 +27,8 @@
 
 #include "modularity/ioc.h"
 #include "iappshellconfiguration.h"
-#include "update/iupdateconfiguration.h"
 #include "global/iglobalconfiguration.h"
 #include "global/iapplication.h"
-
-class QUrl;
 
 namespace mu::appshell {
 class AboutModel : public QObject, public muse::Contextable
@@ -41,7 +38,6 @@ class AboutModel : public QObject, public muse::Contextable
     QML_ELEMENT
 
     muse::GlobalInject<IAppShellConfiguration> configuration;
-    muse::GlobalInject<muse::update::IUpdateConfiguration> updateConfiguration;
     muse::GlobalInject<muse::IGlobalConfiguration> globalConfiguration;
     muse::ContextInject<muse::IApplication> application = { this };
 
@@ -50,19 +46,8 @@ public:
 
     Q_INVOKABLE QString museScoreVersion() const;
     Q_INVOKABLE QString museScoreRevision() const;
-    Q_INVOKABLE QVariantMap museScoreUrl() const;
-    Q_INVOKABLE QVariantMap museScoreForumUrl() const;
-    Q_INVOKABLE QVariantMap museScoreContributionUrl() const;
-    Q_INVOKABLE QVariantMap museScorePrivacyPolicyUrl() const;
-
-    Q_INVOKABLE QVariantMap musicXMLLicenseUrl() const;
-    Q_INVOKABLE QVariantMap musicXMLLicenseDeedUrl() const;
-
     Q_INVOKABLE void copyRevisionToClipboard() const;
 
     Q_INVOKABLE void toggleDevMode();
-
-private:
-    QVariantMap makeUrl(const QUrl& url, bool showPath = true) const;
 };
 }

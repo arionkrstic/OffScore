@@ -58,10 +58,6 @@ public:
     MOCK_METHOD(void, setUserSoundFontDirectories, (const io::paths_t&), (override));
     MOCK_METHOD(async::Channel<io::paths_t>, soundFontDirectoriesChanged, (), (const, override));
 
-    MOCK_METHOD(bool, autoProcessOnlineSoundsInBackground, (), (const, override));
-    MOCK_METHOD(void, setAutoProcessOnlineSoundsInBackground, (bool), (override));
-    MOCK_METHOD(async::Channel<bool>, autoProcessOnlineSoundsInBackgroundChanged, (), (const, override));
-
     MOCK_METHOD(bool, useSoundFontLowPassFilter, (), (const, override));
     MOCK_METHOD(void, setUseSoundFontLowPassFilter, (bool), (override));
     MOCK_METHOD(async::Channel<bool>, useSoundFontLowPassFilterChanged, (), (const, override));
