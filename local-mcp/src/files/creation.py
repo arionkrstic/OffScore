@@ -229,7 +229,7 @@ class ScoreLauncher:
         self.client = client
         self.executable = executable
         self.runtime = (
-            Path(runtime) if runtime is not None else ROOT / ".runtime"
+            Path(runtime) if runtime is not None else Path(os.environ.get("KRSTICSCORE_MCP_RUNTIME", ROOT / ".runtime"))
         )
         self.connect_timeout = connect_timeout
         self.poll_interval = poll_interval

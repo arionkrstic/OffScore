@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+base=/opt/krsticscore
+if [ "${1:-}" = --piano-example ]; then
+    docs=$(xdg-user-dir DOCUMENTS 2>/dev/null || true)
+    [ -d "$docs" ] || docs="$HOME"
+    score=$(mktemp --suffix=.mscz "$docs/Piano-XXXXXX")
+    cp "$base/examples/Piano.mscz" "$score"
+    set -- "$score"
+fi
+unset QT_PLUGIN_PATH QT_QPA_PLATFORM_PLUGIN_PATH QML2_IMPORT_PATH QML_IMPORT_PATH
+export LD_LIBRARY_PATH="$base/lib"
+exec "$base/bin/mscore" "$@"

@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=KrsticScore
+Comment=Write, play and print music locally
+Exec=/usr/bin/krsticscore %F
+Icon=KrsticScore
+Terminal=false
+Categories=AudioVideo;Audio;Music;Midi;
+MimeType=application/x-musescore;application/x-musescore+xml;application/vnd.recordare.musicxml;application/vnd.recordare.musicxml+xml;
+StartupWMClass=KrsticScore
+StartupNotify=true
+Actions=Piano;
+
+[Desktop Action Piano]
+Name=Open piano piece
+Exec=/usr/bin/krsticscore --piano-example
