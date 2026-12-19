@@ -1,4 +1,4 @@
-# MuseScore Local — Linux
+# KrsticScore — Linux
 
 **[Build, launch and use the 108-tool MCP integration](LOCAL.md)** · This private edition is based on the upstream release below. The online services mentioned in upstream documentation are not part of the local workflow.
 

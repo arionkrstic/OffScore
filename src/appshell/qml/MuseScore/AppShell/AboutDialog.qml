@@ -31,7 +31,7 @@ import MuseScore.AppShell
 StyledDialogView {
     id: root
 
-    title: qsTrc("appshell/about", "About MuseScore Studio")
+    title: qsTrc("appshell/about", "About KrsticScore")
 
     contentHeight: 424
     contentWidth: 480
@@ -83,7 +83,7 @@ StyledDialogView {
 
                 StyledTextLabel {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: qsTrc("appshell/about", "Version:") + " " + aboutModel.museScoreVersion()
+                    text: "KrsticScore  ·  " + aboutModel.museScoreVersion()
                     font: ui.theme.bodyBoldFont
                 }
 

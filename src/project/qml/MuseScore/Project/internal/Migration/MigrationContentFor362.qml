@@ -33,7 +33,7 @@ ColumnLayout {
     property bool isRemapPercussion: true
 
     function activateNavigation() {
-        applyBtn.navigation.requestActive()
+        percussionOption.navigation.requestActive()
         accessibleInfo.readInfo()
     }
 
@@ -51,7 +51,7 @@ ColumnLayout {
         accessibleParent: root.navigationPanel.accessible
         visualItem: root
         role: MUAccessible.Button
-        name: headerTitle.text + ". " + headerSubtitle.text + " " + applyBtn.text
+        name: headerTitle.text + ". " + headerSubtitle.text
 
         function readInfo() {
             accessibleInfo.ignored = false
@@ -82,8 +82,7 @@ ColumnLayout {
 
     CheckBox {
         id: percussionOption
-        text: qsTrc("project/migration", "Use our new notation and sound mapping for <a href=\"%1\">MDL percussion</a>")
-              .arg("https://musescore.org/node/367337") // non-'/en' URL should redirect to translated version, if available
+        text: qsTrc("project/migration", "Use our new notation and sound mapping for MDL percussion")
         checked: root.isRemapPercussion
 
         navigation.panel: root.navigationPanel
@@ -94,16 +93,4 @@ ColumnLayout {
         }
     }
 
-    FlatButton {
-        id: watchVideo
-
-        text: qsTrc("project/migration", "Watch video about changes")
-
-        navigation.panel: root.navigationPanel
-        navigation.row: 2
-
-        onClicked: {
-            root.watchVideoRequested()
-        }
-    }
 }

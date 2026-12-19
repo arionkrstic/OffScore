@@ -10,4 +10,5 @@ cmake -S "$root" -B "$build" -G Ninja -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_B
     -DMUE_OFFLINE=ON -DMUSE_COMPILE_USE_UNITY=ON -DMUSE_MODULE_MUSESAMPLER=ON \
     -DMUSE_MODULE_AUTOBOT=OFF -DMUE_RUN_LRELEASE=OFF
 cmake --build "$build" --parallel "${JOBS:-3}" --target install
+install -m755 "$root/linux/mscore-local" "$prefix/bin/mscore-local"
 "$root/install-mcp.sh" "$prefix"

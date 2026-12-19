@@ -28,6 +28,8 @@ install (DIRECTORY
 
 if (OS_IS_LIN)
     set(MCP_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../local-mcp")
+    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../src/appshell/qml/MuseScore/AppShell/resources/mu_logo.svg"
+        DESTINATION share RENAME KrsticScore.svg)
     set(MCP_PLUGIN_DIR "${Mscore_SHARE_NAME}${Mscore_INSTALL_NAME}plugins")
 
     install(FILES "${MCP_SOURCE_DIR}/autostart/main.js" "${MCP_SOURCE_DIR}/autostart/manifest.json"

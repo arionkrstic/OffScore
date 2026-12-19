@@ -75,7 +75,7 @@ public:
         constexpr int maximumMajorVersion = 0;
 
         if (m_version.major() > maximumMajorVersion) {
-            LOGE() << "MuseSampler " << m_version.toString() << " is not supported (too new -- update MuseScore Studio); ignoring";
+            LOGE() << "MuseSampler " << m_version.toString() << " is not supported (too new -- update KrsticScore); ignoring";
             return false;
         }
 

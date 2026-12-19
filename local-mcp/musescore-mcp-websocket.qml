@@ -4,7 +4,7 @@ import "MuseScoreBridgeState.js" as BridgeState
 
 MuseScore {
     id: root
-    title: "MuseScore MCP (multi-score)"
+    title: "KrsticScore MCP (multi-score)"
     description: "Show the MCP tab beside Properties, Layout and Palettes to control the bridge."
     version: "3.4"
     requiresScore: true
@@ -248,7 +248,8 @@ MuseScore {
         // Outbound clients only. Neither transport accepts a host from a command.
         var url = "ws://127.0.0.1:8766/plugin";
         try {
-            if (typeof api === "undefined" || !api.websocket || typeof api.websocket.open !== "function") {
+            if ((typeof Qt !== "undefined" && Qt.platform && Qt.platform.os === "linux") ||
+                typeof api === "undefined" || !api.websocket || typeof api.websocket.open !== "function") {
                 openQmlBroker(url, generation);
                 return;
             }
@@ -285,7 +286,7 @@ MuseScore {
             var socket = Qt.createQmlObject(
                 'import QtWebSockets; WebSocket {' +
                 ' signal connectedToBroker(); signal disconnectedFromBroker();' +
-                ' onStatusChanged: {' +
+                ' onStatusChanged: function(status) {' +
                 '   if (status === WebSocket.Open) connectedToBroker();' +
                 '   else if (status === WebSocket.Error || status === WebSocket.Closed) disconnectedFromBroker();' +
                 ' } }', root, "MCPWebSocket");
