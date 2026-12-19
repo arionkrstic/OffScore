@@ -4,7 +4,31 @@
 
 ## Install
 
-[Download the latest `.deb`](https://github.com/arionkrstic/OffScore/releases/latest) for **Linux Mint 22.x on 64-bit Intel or AMD**. Double-click the file, choose **Install Package**, then open **OffScore** from the applications menu. Mint may need to download missing system libraries during installation.
+**Linux Mint 22.x · 64-bit Intel or AMD.** Press **Ctrl+Alt+T**, copy the entire block below, paste it into Terminal with **Ctrl+Shift+V**, and press **Enter**. This downloads OffScore 4.7.8-2, verifies the installer, and asks APT to install OffScore and its missing dependencies together. You can use it even if double-clicking the `.deb` failed.
+
+```bash
+(
+  set -e
+  . /etc/os-release
+  if [ "$ID" != linuxmint ] || [ "${VERSION_ID%%.*}" != 22 ] || [ "$(dpkg --print-architecture)" != amd64 ]; then
+    echo "This installer needs Linux Mint 22.x (amd64). Detected: $PRETTY_NAME ($(dpkg --print-architecture))."
+    exit 1
+  fi
+  dir=$(mktemp -d)
+  trap 'rm -f "$dir/offscore.deb"; rmdir "$dir"' EXIT
+  cd "$dir"
+  wget --progress=bar:force:noscroll -O offscore.deb https://github.com/arionkrstic/OffScore/releases/download/offscore-v4.7.8-2/offscore_4.7.8-2_amd64.deb
+  echo '296f3ad5a07a48c3ef9d323d18795261a9c2ef6136e839630acd772862d7f487  offscore.deb' | sha256sum -c -
+  sudo apt-get update
+  sudo apt-get --no-remove --fix-broken install ./offscore.deb
+)
+```
+
+Enter your password when asked (nothing appears as you type). Review the packages and confirm with **Y**. Open **OffScore** from the applications menu or run `offscore`.
+
+**Still seeing unmet dependencies?** Copy the exact error lines and the output of `lsb_release -ds` and `dpkg --print-architecture`. This build is not for Mint 21 or LMDE. Don't force the install or add repositories from another Ubuntu release.
+
+[Manual download and release files](https://github.com/arionkrstic/OffScore/releases/latest)
 
 Try the [included piano score](examples/Piano.mscz) with `offscore --piano-example`. Press **Space** to play or pause. The command opens a fresh copy so you can edit it freely.
 
