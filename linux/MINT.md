@@ -1,4 +1,6 @@
-# OffScore • Linux Mint 22.x, 64-bit Intel/AMD
+# OffScore • optional native Debian package
+
+For the cross-distribution Flatpak, use the [main install instructions](../README.md#install). These notes apply only to the `.deb`.
 
 Double-click the .deb, choose Install Package, and authenticate in Mint. Launch OffScore from the applications menu. No music account or MCP client is required. Mint may use its repositories for missing system libraries. This build targets Ubuntu 24.04-based Mint 22.x, not Mint 21, LMDE, ARM or macOS.
 
