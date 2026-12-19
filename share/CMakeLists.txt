@@ -30,6 +30,8 @@ if (OS_IS_LIN)
     set(MCP_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../local-mcp")
     set(MCP_PLUGIN_DIR "${Mscore_SHARE_NAME}${Mscore_INSTALL_NAME}plugins")
 
+    install(FILES "${MCP_SOURCE_DIR}/autostart/main.js" "${MCP_SOURCE_DIR}/autostart/manifest.json"
+        DESTINATION "${Mscore_SHARE_NAME}${Mscore_INSTALL_NAME}extensions/mcp-autostart")
     # The legacy action URI depends on the installed path and filename.
     install(FILES "${MCP_SOURCE_DIR}/musescore-mcp-websocket.qml"
         DESTINATION "${MCP_PLUGIN_DIR}"

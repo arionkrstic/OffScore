@@ -64,6 +64,17 @@ void ExtensionsProvider::reloadExtensions()
     std::map<Uri, Manifest::Config> configs = configuration()->manifestConfigs();
     for (Manifest& m : m_manifests) {
         m.config = muse::value(configs, m.uri);
+        // Only the two bundled actions get defaults. Never override user choices
+        // or auto-run a user-installed extension that declares the same URI.
+        if (configs.find(m.uri) == configs.end()) {
+            if (m.uri == Uri("musescore://extensions/v1/musescore-mcp-multi.qml")
+                && m.path == configuration()->pluginsDefaultPath() + "/musescore-mcp-multi.qml") {
+                m.config.actions["main"].execPoint = "manually";
+            } else if (m.uri == Uri("action://extensions/mcp-autostart")
+                       && m.path == configuration()->defaultPath() + "/mcp-autostart/manifest.json") {
+                m.config.actions["main"].execPoint = "onpost_project_opened";
+            }
+        }
     }
 
     m_manifestListChanged.notify();
