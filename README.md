@@ -1,4 +1,8 @@
-# ![MuseScore Studio](share/icons/musescore_logo_full.png)
+# MuseScore Local — Linux
+
+**[Build, launch and use the 108-tool MCP integration](LOCAL.md)** · This private edition is based on the upstream release below. The online services mentioned in upstream documentation are not part of the local workflow.
+
+## Upstream MuseScore Studio
 
 Music notation and composition software
 
