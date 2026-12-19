@@ -116,7 +116,7 @@ int main(int argc, char** argv)
 
     // Separate settings from upstream.
     QGuiApplication::setApplicationDisplayName("KrsticScore");
-    QGuiApplication::setWindowIcon(QIcon(QCoreApplication::applicationDirPath() + "/../share/KrsticScore.svg"));
+
 #ifdef MUSE_APP_UNSTABLE
     QCoreApplication::setApplicationName("KrsticScoreDevelopment");
 #else
@@ -161,6 +161,7 @@ int main(int argc, char** argv)
         qapp = new QCoreApplication(argc, argv);
     } else {
         qapp = new QApplication(argc, argv);
+        QGuiApplication::setWindowIcon(QIcon(QCoreApplication::applicationDirPath() + "/../share/KrsticScore.svg"));
     }
 
     fixSslBackend();
