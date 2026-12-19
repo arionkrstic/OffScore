@@ -115,15 +115,15 @@ int main(int argc, char** argv)
     QGuiApplication::styleHints()->setMousePressAndHoldInterval(250);
 
     // Separate settings from upstream.
-    QGuiApplication::setApplicationDisplayName("KrsticScore");
+    QGuiApplication::setApplicationDisplayName("OffScore");
 
 #ifdef MUSE_APP_UNSTABLE
-    QCoreApplication::setApplicationName("KrsticScoreDevelopment");
+    QCoreApplication::setApplicationName("OffScoreDevelopment");
 #else
-    QCoreApplication::setApplicationName("KrsticScore");
+    QCoreApplication::setApplicationName("OffScore");
 #endif
-    QCoreApplication::setOrganizationName("KrsticScore");
-    QCoreApplication::setOrganizationDomain("krsticscore.local");
+    QCoreApplication::setOrganizationName("OffScore");
+    QCoreApplication::setOrganizationDomain("offscore.local");
     QCoreApplication::setApplicationVersion(MUSE_APP_VERSION);
 
 #if !defined(Q_OS_WIN) && !defined(Q_OS_DARWIN) && !defined(Q_OS_WASM)
@@ -131,7 +131,7 @@ int main(int argc, char** argv)
 #ifndef MUSE_APP_INSTALL_SUFFIX
 #define MUSE_APP_INSTALL_SUFFIX ""
 #endif
-    QGuiApplication::setDesktopFileName("KrsticScore");
+    QGuiApplication::setDesktopFileName("OffScore");
 #endif
 
     using namespace muse;
@@ -161,7 +161,7 @@ int main(int argc, char** argv)
         qapp = new QCoreApplication(argc, argv);
     } else {
         qapp = new QApplication(argc, argv);
-        QGuiApplication::setWindowIcon(QIcon(QCoreApplication::applicationDirPath() + "/../share/KrsticScore.svg"));
+        QGuiApplication::setWindowIcon(QIcon(QCoreApplication::applicationDirPath() + "/../share/OffScore.svg"));
     }
 
     fixSslBackend();

@@ -1,94 +1,25 @@
-# KrsticScore — Linux
+# OffScore 🌊
 
-**[Build, launch and use the 108-tool MCP integration](LOCAL.md)** · This private edition is based on the upstream release below. The online services mentioned in upstream documentation are not part of the local workflow.
+**Linux only.** Write, play, and print sheet music without signing in. OffScore is an independent fork of MuseScore Studio 4.7.8. It keeps the notation editor, local playback, and export tools without the online score library, marketplace, or automatic update checks.
 
-## Upstream MuseScore Studio
+## Install
 
-Music notation and composition software
+[Download the latest `.deb`](https://github.com/arionkrstic/OffScore/releases/latest) for **Linux Mint 22.x on 64-bit Intel or AMD**. Double-click the file, choose **Install Package**, then open **OffScore** from the applications menu. Mint may need to download missing system libraries during installation.
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.en.html)
-[![Coverage](https://s3.us-east-1.amazonaws.com/extensions.musescore.org/test/code_coverage/coverage_badge.svg?)](https://github.com/musescore/MuseScore/actions/workflows/check_unit_tests.yml)
+Try the [included piano score](examples/Piano.mscz) with `offscore --piano-example`. Press **Space** to play or pause. The command opens a fresh copy so you can edit it freely.
 
-MuseScore Studio is an open source and free music notation software. For support, contribution, and bug reports visit MuseScore.org. Fork and make pull requests!
+## What works offline
 
-## Features
+- Create scores from templates, open recent files, and save locally.
+- Play with the bundled MS Basic sounds, local SoundFonts, or MIDI. With the default ALSA device, OffScore follows the active PipeWire output rate.
+- Export PDF, MusicXML, MIDI, and audio.
 
-- WYSIWYG design, notes are entered on a "virtual notepaper"
-- TrueType font(s) for printing & display allows for high quality scaling to all sizes
-- Easy & fast note entry
-- Many editing functions
-- MusicXML import/export
-- MIDI (SMF) import/export
-- MEI import/export
-- MuseData import
-- MIDI input for note entry
-- Integrated sequencer and software synthesizer to play the score
-- Print or create PDF files
+## Optional MCP control
 
-## More info
+Configure a trusted MCP client to launch `/usr/bin/offscore-mcp` over stdio. Open a score and click **Start Bridge** in its MCP panel. The bridge offers 108 tools, including note editing, playback, and score inspection. Click **Stop** when finished.
 
-- [MuseScore Homepage](https://musescore.org)
-- [MuseScore Git workflow instructions](https://musescore.org/en/developers-handbook/git-workflow)
-- [How to compile MuseScore?](https://github.com/musescore/MuseScore/wiki/Set-up-developer-environment)
+The broker listens on `127.0.0.1:8766`. Other local processes can reach it. A remote AI client may send score data off your machine; no AI client is needed to use the editor.
 
-## License
+[Installation and removal](linux/MINT.md) · [Build from source and configure MCP](LOCAL.md) · [License](LICENSE.txt)
 
-MuseScore Studio is licensed under GPL version 3.0. See [license file](https://github.com/musescore/MuseScore/blob/master/LICENSE.txt) in the same directory.
-
-## Packages
-
-See [Code Structure on Wiki](https://github.com/musescore/MuseScore/wiki/CodeStructure)
-
-## Building
-
-**Read the [Compilation section](https://github.com/musescore/MuseScore/wiki/Set-up-developer-environment) of the [MuseScore Wiki](https://github.com/musescore/MuseScore/wiki) for a complete build walkthrough and a list of dependencies.**
-
-### Getting sources
-
-If using git to download repo of entire code history, type:
-
-    git clone https://github.com/musescore/MuseScore.git
-    cd MuseScore
-
-Otherwise, you can just download the latest source release tarball from the [Releases page](https://github.com/musescore/MuseScore/releases), and then from your download directory type:
-
-    tar xzf MuseScore-x.x.x.tar.gz
-    cd MuseScore-x.x.x
-
-### Release Build
-
-To compile MuseScore Studio for release, type:
-
-    cmake -P build.cmake -DCMAKE_BUILD_TYPE=Release
-
-If something goes wrong, append the word "clean" to the above command to delete the build subdirectory:
-
-    cmake -P build.cmake -DCMAKE_BUILD_TYPE=Release clean
-
-Then try running the first command again.
-
-### Running
-
-To start MuseScore Studio, type:
-
-    cmake -P build.cmake -DCMAKE_BUILD_TYPE=Release run
-
-Or run the compiled executable directly.
-
-### Debug Build
-
-A debug version can be built and run by replacing `-DCMAKE_BUILD_TYPE=Release`
-with `-DCMAKE_BUILD_TYPE=Debug` in the above commands.
-
-If you omit the `-DCMAKE_BUILD_TYPE` option entirely then `RelWithDebInfo` is
-used by default, as it provides a useful compromise between Release and Debug.
-
-### Testing
-
-See the [Unit tests section](https://github.com/musescore/MuseScore/wiki/Unit-tests) of the [MuseScore Wiki](https://github.com/musescore/MuseScore/wiki) for instructions on how to run the test suite.
-
-### Code Formatting
-
-Run `./hooks/install.sh` to install a pre-commit hook that will format your staged files. Requires that you install `uncrustify`.
-
-If you have problems, please report them. To uninstall, run `./hooks/uninstall.sh`.
+OffScore is based on [MuseScore Studio](https://github.com/musescore/MuseScore/tree/v4.7.8) (GPLv3) and integrates [mcp-musescore](https://github.com/ghchen99/mcp-musescore) ([MIT](local-mcp/LICENSE)). It is not an official MuseScore release.

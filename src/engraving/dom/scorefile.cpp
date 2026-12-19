@@ -122,7 +122,7 @@ bool Score::loadStyle(muse::io::IODevice& dev, bool ign, bool overlap)
         undo(new ChangeStyle(this, st, overlap));
         success = true;
     } else {
-        LOGE() << "The style data is not compatible with this version of KrsticScore.";
+        LOGE() << "The style data is not compatible with this version of OffScore.";
     }
 
     dev.close();

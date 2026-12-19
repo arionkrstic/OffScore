@@ -102,7 +102,7 @@ class MultiMuseScoreClient(MuseScoreClient):
                 return
             if not self.autostart:
                 raise ConnectionError("MuseScore broker is not running")
-            runtime = Path(os.environ.get("KRSTICSCORE_MCP_RUNTIME", ROOT / ".runtime"))
+            runtime = Path(os.environ.get("OFFSCORE_MCP_RUNTIME", ROOT / ".runtime"))
             runtime.mkdir(exist_ok=True)
             flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
             with (runtime / "broker.log").open("ab") as log:

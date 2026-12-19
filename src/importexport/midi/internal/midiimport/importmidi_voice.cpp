@@ -61,7 +61,7 @@ int voiceLimit()
 
     Q_ASSERT_X(allowedVoiceCount <= VOICES,
                "MidiVoice::voiceLimit",
-               "Allowed voice count exceeds KrsticScore voice limit");
+               "Allowed voice count exceeds OffScore voice limit");
 
     return static_cast<int>(allowedVoiceCount);
 }

@@ -4,6 +4,6 @@ umask 077
 bin=$(dirname "$(realpath "$0")")
 export MUSESCORE_BIN="$bin/mscore" OTEL_SDK_DISABLED=true PYTHONDONTWRITEBYTECODE=1
 if [[ -x "$bin/mscore-local" ]]; then export MUSESCORE_BIN="$bin/mscore-local"; fi
-export MUSESCORE_DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/KrsticScore/KrsticScore"
+export MUSESCORE_DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/OffScore/OffScore"
 cd "$bin/../lib/mscore-mcp"
 exec .venv/bin/python -E -s server.py

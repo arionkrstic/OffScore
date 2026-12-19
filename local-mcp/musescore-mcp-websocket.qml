@@ -4,7 +4,7 @@ import "MuseScoreBridgeState.js" as BridgeState
 
 MuseScore {
     id: root
-    title: "KrsticScore MCP (multi-score)"
+    title: "OffScore MCP (multi-score)"
     description: "Show the MCP tab beside Properties, Layout and Palettes to control the bridge."
     version: "3.4"
     requiresScore: true
@@ -73,7 +73,7 @@ MuseScore {
     // broker receives the registration packet.
     function safeScoreMetadata() {
         try { return scoreMetadata(); }
-        catch (e) { console.log("KrsticScore MCP score metadata unavailable: " + e.toString()); return null; }
+        catch (e) { console.log("OffScore MCP score metadata unavailable: " + e.toString()); return null; }
     }
 
     function connectionStatusText() {
@@ -111,11 +111,11 @@ MuseScore {
     }
 
     function startBridge(reason) {
-        console.log("KrsticScore MCP startup: " + reason + ", running=" + bridgeRunning);
+        console.log("OffScore MCP startup: " + reason + ", running=" + bridgeRunning);
         if (bridgeRunning) return;
         if (BridgeState.activeBridge && BridgeState.activeBridge !== root) {
             try { BridgeState.activeBridge.shutdown(); }
-            catch (e) { console.log("KrsticScore MCP previous bridge cleanup: " + e.toString()); }
+            catch (e) { console.log("OffScore MCP previous bridge cleanup: " + e.toString()); }
         }
         BridgeState.activeBridge = root;
         root.transportError = "";
@@ -145,7 +145,7 @@ MuseScore {
 
     function addPluginToDock() {
         if (typeof ui === "undefined" || !ui.rootItem) {
-            console.log("KrsticScore MCP: KrsticScore UI root is unavailable");
+            console.log("OffScore MCP: OffScore UI root is unavailable");
             return false;
         }
 
@@ -160,7 +160,7 @@ MuseScore {
             }
         }
         if (!notationPage || !notationPage.panels) {
-            console.log("KrsticScore MCP: notation dock page is unavailable");
+            console.log("OffScore MCP: notation dock page is unavailable");
             return false;
         }
 
@@ -174,7 +174,7 @@ MuseScore {
 
         var component = Qt.createComponent("mcp-dock-panel.qml");
         if (component.status !== Component.Ready) {
-            console.log("KrsticScore MCP: failed to load dock panel: " + component.errorString());
+            console.log("OffScore MCP: failed to load dock panel: " + component.errorString());
             return false;
         }
         pluginDockPanel = component.createObject(notationPage, {
@@ -184,7 +184,7 @@ MuseScore {
             objectName: pluginPanelObjectName
         });
         if (!pluginDockPanel) {
-            console.warn("KrsticScore MCP: failed to create dock panel: " + component.errorString());
+            console.warn("OffScore MCP: failed to create dock panel: " + component.errorString());
             return false;
         }
         notationPage.panels.push(pluginDockPanel);
@@ -205,7 +205,7 @@ MuseScore {
                 hasDestination = true;
         }
         if (!palettes) {
-            console.warn("KrsticScore MCP: missing Palettes dock");
+            console.warn("OffScore MCP: missing Palettes dock");
             return false;
         }
         // Only bootstrap a hidden sidebar if there is no open tab to join.
@@ -231,7 +231,7 @@ MuseScore {
     }
 
     function shutdown() {
-        console.log("KrsticScore MCP shutdown");
+        console.log("OffScore MCP shutdown");
         bridgeRunning = false;
         bridgeTimer.stop();
         disconnectSocket();
@@ -244,7 +244,7 @@ MuseScore {
         connectingSince = Date.now();
         var generation = ++connectionGeneration;
         connectionAttempts += 1;
-        console.log("KrsticScore MCP socket attempt " + connectionAttempts + ", generation=" + generation);
+        console.log("OffScore MCP socket attempt " + connectionAttempts + ", generation=" + generation);
         // Outbound clients only. Neither transport accepts a host from a command.
         var url = "ws://127.0.0.1:8766/plugin";
         try {
@@ -254,7 +254,7 @@ MuseScore {
                 return;
             }
             api.websocket.open(url, function(id) {
-                console.log("KrsticScore MCP socket connected, generation=" + generation);
+                console.log("OffScore MCP socket connected, generation=" + generation);
                 if (!bridgeRunning || generation !== connectionGeneration) {
                     try { api.websocket.close(id); } catch (e) {}
                     return;
@@ -268,7 +268,7 @@ MuseScore {
             });
         } catch (e) {
             socketConnecting = false;
-            console.log("KrsticScore MCP connection failed: " + e.toString());
+            console.log("OffScore MCP connection failed: " + e.toString());
         }
     }
 
@@ -307,7 +307,7 @@ MuseScore {
         } catch (e) {
             shutdown();
             root.transportError = "WebSocket unavailable. Enable MuseScore WebSocket support or install the QtWebSockets QML module.";
-            console.warn("KrsticScore MCP: " + e.toString());
+            console.warn("OffScore MCP: " + e.toString());
         }
     }
 
@@ -315,7 +315,7 @@ MuseScore {
         if (!bridgeRunning) return;
         if (socketId >= 0) {
             if (Date.now() - lastReplyAt >= 15000) {
-                console.log("KrsticScore MCP heartbeat timeout; reconnecting");
+                console.log("OffScore MCP heartbeat timeout; reconnecting");
                 disconnectSocket();
             } else {
                 sendPacket({type: "heartbeat", score: safeScoreMetadata()});
@@ -326,7 +326,7 @@ MuseScore {
             if (Date.now() - connectingSince < 10000) return;
             // A stale connection, if it eventually succeeds, is closed by its
             // generation check. No commands are queued or replayed on reconnect.
-            console.log("KrsticScore MCP connect timeout; invalidating old callback");
+            console.log("OffScore MCP connect timeout; invalidating old callback");
             disconnectSocket();
         }
         openBroker();
@@ -365,7 +365,7 @@ MuseScore {
         if (!untargeted && (!currentScoreId || command.expectedScoreId !== currentScoreId)) {
             sendPacket({type: "response", id: packet.id, result: {
                 status: "error", code: "score_changed",
-                message: "The score in this KrsticScore instance changed. Select the score again before issuing commands."
+                message: "The score in this OffScore instance changed. Select the score again before issuing commands."
             }});
             return;
         }
@@ -6386,7 +6386,7 @@ MuseScore {
 
     function openDockAfterPageInit() {
         if (curScore && !addPluginToDock()) {
-            console.warn("KrsticScore MCP could not open the MCP tab in the left sidebar");
+            console.warn("OffScore MCP could not open the MCP tab in the left sidebar");
         }
     }
 

@@ -578,10 +578,10 @@ const CmdOptions& CommandLineParser::options() const
 void CommandLineParser::printLongVersion() const
 {
     if (BaseApplication::appUnstable()) {
-        printf("KrsticScore: Music Score Editor\nUnstable Prerelease for Version %s; Build %s\n",
+        printf("OffScore: Music Score Editor\nUnstable Prerelease for Version %s; Build %s\n",
                BaseApplication::appVersion().toStdString().c_str(), BaseApplication::appRevision().toStdString().c_str());
     } else {
-        printf("KrsticScore: Music Score Editor; Version %s; Build %s\n",
+        printf("OffScore: Music Score Editor; Version %s; Build %s\n",
                BaseApplication::appVersion().toStdString().c_str(), BaseApplication::appRevision().toStdString().c_str());
     }
 }

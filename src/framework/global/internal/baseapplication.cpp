@@ -50,9 +50,9 @@ String BaseApplication::appTitle()
 {
 #ifdef MUSE_APP_TITLE
 #ifdef MUSE_APP_UNSTABLE
-    return String::fromAscii("KrsticScore") + u" Development";
+    return String::fromAscii("OffScore") + u" Development";
 #else
-    return String::fromAscii("KrsticScore");
+    return String::fromAscii("OffScore");
 #endif
 #else
     return String();

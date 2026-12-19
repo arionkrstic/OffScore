@@ -164,7 +164,7 @@ bool AudioDriverController::open(const IAudioDriver::Spec& spec, IAudioDriver::S
     if (ok) {
         LOGI() << "Opened audio driver: " << m_audioDriver->name() << ", " << m_audioDriver->activeSpec();
 #ifdef Q_OS_LINUX
-        if (QFileInfo("/usr/bin/pw-dump").isExecutable() && !qEnvironmentVariableIsSet("KRSTICSCORE_FIXED_RATE")
+        if (QFileInfo("/usr/bin/pw-dump").isExecutable() && !qEnvironmentVariableIsSet("OFFSCORE_FIXED_RATE")
             && QFileInfo::exists(qEnvironmentVariable("XDG_RUNTIME_DIR") + "/pipewire-0")) {
             m_outputRateMonitor = std::make_shared<OutputRateMonitor>([this](int rate) {
                 if (!m_audioDriver || !m_audioDriver->isOpened() || m_audioDriver->name() != "ALSA"

@@ -31,7 +31,7 @@ import MuseScore.AppShell
 StyledDialogView {
     id: root
 
-    title: qsTrc("appshell/about", "About KrsticScore")
+    title: qsTrc("appshell/about", "About OffScore")
 
     contentHeight: 424
     contentWidth: 480
@@ -83,7 +83,7 @@ StyledDialogView {
 
                 StyledTextLabel {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "KrsticScore  ·  " + aboutModel.museScoreVersion()
+                    text: "OffScore  ·  " + aboutModel.museScoreVersion()
                     font: ui.theme.bodyBoldFont
                 }
 
@@ -109,7 +109,7 @@ StyledDialogView {
 
             StyledTextLabel {
                 Layout.fillWidth: true
-                text: qsTrc("appshell/about", "Copyright © 1999-2026 MuseScore Limited and others.\nPublished under the GNU General Public License version 3.")
+                text: "Made for Branimir Krstic\n" + qsTrc("appshell/about", "Copyright © 1999-2026 MuseScore Limited and others.\nPublished under the GNU General Public License version 3.")
 
                 wrapMode: Text.WordWrap
                 maximumLineCount: 3

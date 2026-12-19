@@ -52,7 +52,7 @@ logger = logging.getLogger("MuseScoreMCP")
 def create_server(client: MuseScoreClient) -> FastMCP:
     """Register the tool catalog for a broker or a standalone test client."""
     mcp = FastMCP(
-        "KrsticScore",
+        "OffScore",
         instructions=(
             "Call list_musescore_instances to identify open scores, then select_musescore_instance "
             "before editing. Selection uses an instance ID, not the foreground window. "

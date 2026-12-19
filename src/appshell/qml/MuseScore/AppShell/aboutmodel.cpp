@@ -49,7 +49,7 @@ QString AboutModel::museScoreRevision() const
 void AboutModel::copyRevisionToClipboard() const
 {
     QApplication::clipboard()->setText(
-        QString("OS: %1, Arch.: %2, KrsticScore version (%3-bit): %4-%5, revision: KrsticScore-%6")
+        QString("OS: %1, Arch.: %2, OffScore version (%3-bit): %4-%5, revision: OffScore-%6")
         .arg(QSysInfo::prettyProductName()
              + ((QSysInfo::productType() == "windows" && (QSysInfo::productVersion() == "10" || QSysInfo::productVersion() == "11"))
                 ? " or later" : ""))

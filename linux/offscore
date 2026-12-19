@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-base=/opt/krsticscore
+base=/opt/offscore
 if [ "${1:-}" = --piano-example ]; then
     docs=$(xdg-user-dir DOCUMENTS 2>/dev/null || true)
     [ -d "$docs" ] || docs="$HOME"

@@ -101,7 +101,7 @@ void MainWindowTitleProvider::update()
     project::INotationProjectPtr project = context()->currentProject();
 
     if (!project) {
-        setTitle(muse::qtrc("appshell", "KrsticScore"));
+        setTitle(muse::qtrc("appshell", "OffScore"));
         setFilePath("");
         setFileModified(false);
         return;

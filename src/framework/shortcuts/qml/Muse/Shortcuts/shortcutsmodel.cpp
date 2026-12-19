@@ -34,7 +34,7 @@ using namespace muse::ui;
 
 static std::vector<std::string> shortcutsFileFilter()
 {
-    return { muse::trc("shortcuts", "KrsticScore shortcuts file") + " (*.xml)" };
+    return { muse::trc("shortcuts", "OffScore shortcuts file") + " (*.xml)" };
 }
 
 ShortcutsModel::ShortcutsModel(QObject* parent)

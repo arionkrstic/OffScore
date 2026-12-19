@@ -13,7 +13,7 @@ timeout 60 bwrap --unshare-all --new-session --die-with-parent --clearenv \
  --bind "$work" /work --chdir /work --setenv PATH /usr/bin:/usr/sbin --setenv HOME /work/home --setenv XDG_RUNTIME_DIR /work/run \
  --setenv XDG_CONFIG_HOME /work/conf --setenv LANG C.UTF-8 --setenv QT_QUICK_BACKEND software --setenv QT_QPA_PLATFORM xcb \
  dbus-run-session -- xvfb-run -a -s '-screen 0 1440x960x24 -nolisten tcp' bash -euc '
-mkdir -p conf/KrsticScore; printf "[application]\nhasCompletedFirstLaunchSetup=true\n[io]\nsampleRate=44100\n" >conf/KrsticScore/KrsticScore.ini
+mkdir -p conf/OffScore; printf "[application]\nhasCompletedFirstLaunchSetup=true\n[io]\nsampleRate=44100\n" >conf/OffScore/OffScore.ini
 pipewire >pw.log 2>&1 & server=$!; sleep 1; kill -0 "$server"
 pw-metadata -n settings 0 clock.min-quantum 1024
 wireplumber -c main.conf >main.log 2>&1 & wireplumber -c policy.conf >policy.log 2>&1 & sleep 1

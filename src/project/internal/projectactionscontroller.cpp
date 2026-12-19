@@ -788,7 +788,7 @@ bool ProjectActionsController::askIfUserAgreesToOpenProjectWithIncompatibleVersi
 void ProjectActionsController::warnFileTooNew(const muse::io::path_t& filepath)
 {
     interactive()->error(muse::qtrc("project", "Cannot read file %1").arg(io::toNativeSeparators(filepath).toQString()).toStdString(),
-                         muse::mtrc("project", "This file was saved using a newer version of KrsticScore. "
+                         muse::mtrc("project", "This file was saved using a newer version of OffScore. "
                                                "Please visit <a href=\"%1\">MuseScore.org</a> to obtain the latest version.")
                          .arg(u"https://musescore.org").toStdString());
 }
@@ -797,7 +797,7 @@ bool ProjectActionsController::askIfUserAgreesToOpenCorruptedProject(const Strin
 {
     std::string title = muse::mtrc("project", "File “%1” is corrupted").arg(projectName).toStdString();
     IInteractive::Text text;
-    text.text = muse::trc("project", "This file contains errors that could cause KrsticScore to malfunction.");
+    text.text = muse::trc("project", "This file contains errors that could cause OffScore to malfunction.");
     text.detailedText = errorText;
 
     IInteractive::ButtonData openAnywayBtn(IInteractive::Button::CustomButton, muse::trc("project", "Open anyway"), true /*accent*/);
@@ -840,7 +840,7 @@ void ProjectActionsController::warnProjectCannotBeOpened(const Ret& ret, const m
         break;
     case int(engraving::Err::FileOpenError):
         body = muse::trc("project",
-                         "This file could not be opened. Please make sure that KrsticScore has permission to read this file.");
+                         "This file could not be opened. Please make sure that OffScore has permission to read this file.");
         break;
     default:
         if (!ret.text().empty()) {

@@ -78,7 +78,7 @@ ColumnLayout {
 
         PropertyItem {
             index: 2
-            propertyName: qsTrc("project/properties", "KrsticScore version:")
+            propertyName: qsTrc("project/properties", "OffScore version:")
             propertyValue: root.propertiesModel.version
             isFileInfoPanelProperty: true
 
