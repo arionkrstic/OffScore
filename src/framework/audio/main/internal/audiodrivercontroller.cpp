@@ -21,6 +21,9 @@
  */
 
 #include "audiodrivercontroller.h"
+#ifdef Q_OS_LINUX
+#include "outputratemonitor.h"
+#endif
 
 #include "global/async/async.h"
 
@@ -160,6 +163,21 @@ bool AudioDriverController::open(const IAudioDriver::Spec& spec, IAudioDriver::S
 
     if (ok) {
         LOGI() << "Opened audio driver: " << m_audioDriver->name() << ", " << m_audioDriver->activeSpec();
+#ifdef Q_OS_LINUX
+        if (QFileInfo("/usr/bin/pw-dump").isExecutable() && !qEnvironmentVariableIsSet("KRSTICSCORE_FIXED_RATE")
+            && QFileInfo::exists(qEnvironmentVariable("XDG_RUNTIME_DIR") + "/pipewire-0")) {
+            m_outputRateMonitor = std::make_shared<OutputRateMonitor>([this](int rate) {
+                if (!m_audioDriver || !m_audioDriver->isOpened() || m_audioDriver->name() != "ALSA"
+                    || outputDevice() != DEFAULT_DEVICE_ID || this->activeSpec().output.sampleRate == unsigned(rate)) {
+                    return;
+                }
+                auto next = this->activeSpec();
+                next.output.sampleRate = rate;
+                LOGI() << "Following PipeWire output at " << rate << " Hz";
+                reopenWithSpec(next);
+            });
+        }
+#endif
     } else {
         LOGE() << "Failed to open any audio driver, last tried: " << m_audioDriver->name();
     }
@@ -169,6 +187,9 @@ bool AudioDriverController::open(const IAudioDriver::Spec& spec, IAudioDriver::S
 
 void AudioDriverController::close()
 {
+#ifdef Q_OS_LINUX
+    m_outputRateMonitor.reset();
+#endif
     if (m_audioDriver) {
         m_audioDriver->close();
     }

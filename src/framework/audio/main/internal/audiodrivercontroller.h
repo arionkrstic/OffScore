@@ -92,5 +92,8 @@ private:
     async::Notification m_outputDeviceSampleRateChanged;
 
     bool m_retryOpenDevice = false;
+#ifdef Q_OS_LINUX
+    std::shared_ptr<class OutputRateMonitor> m_outputRateMonitor;
+#endif
 };
 }
