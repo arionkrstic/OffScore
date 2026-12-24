@@ -50,11 +50,8 @@ else()
     add_subdirectory(stubs/instrumentsscene)
 endif()
 
-if (MUE_BUILD_MUSESOUNDS_MODULE)
-    add_subdirectory(musesounds)
-else()
-    add_subdirectory(stubs/musesounds)
-endif()
+# AppShell and Project still require these interfaces. Local playback uses MuseSampler.
+add_subdirectory(stubs/musesounds)
 
 if (MUE_BUILD_NOTATION_MODULE)
     add_subdirectory(notation)

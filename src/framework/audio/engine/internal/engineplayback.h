@@ -30,7 +30,6 @@
 #include "../ifxresolver.h"
 #include "../iaudioengine.h"
 #include "../itracksequence.h"
-#include "../iaudioengineconfiguration.h"
 
 namespace muse::audio::soundtrack {
 class SoundTrackWriter;
@@ -41,7 +40,6 @@ namespace muse::audio::engine {
 class Mixer;
 class EnginePlayback : public IEnginePlayback, public Contextable, public async::Asyncable
 {
-    GlobalInject<IAudioEngineConfiguration> configuration;
     ContextInject<synth::ISynthResolver> synthResolver = { this };
     ContextInject<fx::IFxResolver> fxResolver = { this };
     ContextInject<IAudioEngine> audioEngine = { this };
@@ -133,9 +131,6 @@ private:
 
     void ensureSubscriptions(const ITrackSequencePtr s);
     void ensureMixerSubscriptions();
-
-    void listenInputProcessing(ITrackSequencePtr s, std::function<void(const Ret&)> completed);
-    size_t tracksBeingProcessedCount(const ITrackSequencePtr s) const;
 
     Ret doSaveSoundTrack(const TrackSequenceId sequenceId, const io::path_t& destination, const SoundTrackFormat& format);
 

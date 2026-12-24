@@ -47,7 +47,6 @@ static const Settings::Key AUDIO_BUFFER_SIZE_KEY("audio", "io/bufferSize");
 static const Settings::Key AUDIO_SAMPLE_RATE_KEY("audio", "io/sampleRate");
 static const Settings::Key AUDIO_MEASURE_INPUT_LAG("audio", "io/measureInputLag");
 
-static const Settings::Key ONLINE_SOUNDS_PROCESS_IN_BACKGROUND("audio", "io/onlineSounds/processInBackground");
 static const Settings::Key USE_SOUNDFONT_LOWPASS_FILTER("audio", "synthesizer/useSoundFontLowPassFilter");
 
 static const Settings::Key USER_SOUNDFONTS_PATHS("midi", "application/paths/mySoundfonts");
@@ -92,11 +91,6 @@ void AudioConfiguration::init()
 
     settings()->setDefaultValue(AUDIO_MEASURE_INPUT_LAG, Val(false));
 
-    settings()->setDefaultValue(ONLINE_SOUNDS_PROCESS_IN_BACKGROUND, Val(true));
-    settings()->valueChanged(ONLINE_SOUNDS_PROCESS_IN_BACKGROUND).onReceive(nullptr, [this](const Val& val) {
-        m_autoProcessOnlineSoundsInBackgroundChanged.send(val.toBool());
-    });
-
     settings()->setDefaultValue(USE_SOUNDFONT_LOWPASS_FILTER, Val(true));
     settings()->valueChanged(USE_SOUNDFONT_LOWPASS_FILTER).onReceive(nullptr, [this](const Val& val) {
         m_useSoundFontLowPassFilterChanged.send(val.toBool());
@@ -106,8 +100,6 @@ void AudioConfiguration::init()
 AudioEngineConfig AudioConfiguration::engineConfig() const
 {
     AudioEngineConfig conf;
-    conf.autoProcessOnlineSoundsInBackground = autoProcessOnlineSoundsInBackground();
-    conf.isLazyProcessingOfOnlineSoundsEnabled = conf.autoProcessOnlineSoundsInBackground;
     conf.useSoundFontLowPassFilter = useSoundFontLowPassFilter();
     return conf;
 }
@@ -227,23 +219,6 @@ void AudioConfiguration::setUserSoundFontDirectories(const io::paths_t& paths)
 async::Channel<io::paths_t> AudioConfiguration::soundFontDirectoriesChanged() const
 {
     return m_soundFontDirsChanged;
-}
-
-bool AudioConfiguration::autoProcessOnlineSoundsInBackground() const
-{
-    return settings()->value(ONLINE_SOUNDS_PROCESS_IN_BACKGROUND).toBool();
-}
-
-void AudioConfiguration::setAutoProcessOnlineSoundsInBackground(bool value)
-{
-    settings()->setSharedValue(ONLINE_SOUNDS_PROCESS_IN_BACKGROUND, Val(value));
-
-    onEngineConfigChanged();
-}
-
-async::Channel<bool> AudioConfiguration::autoProcessOnlineSoundsInBackgroundChanged() const
-{
-    return m_autoProcessOnlineSoundsInBackgroundChanged;
 }
 
 bool AudioConfiguration::useSoundFontLowPassFilter() const

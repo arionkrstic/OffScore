@@ -35,7 +35,6 @@
 #include "audio/main/iplayback.h"
 #include "audio/common/audiotypes.h"
 #include "iinteractive.h"
-#include "tours/itoursservice.h"
 
 #include "drumsetloader.h"
 
@@ -44,7 +43,6 @@
 #include "../isoundprofilesrepository.h"
 
 namespace mu::playback {
-class OnlineSoundsController;
 class PlaybackController : public IPlaybackController, public muse::actions::Actionable, public muse::async::Asyncable,
     public muse::Contextable
 {
@@ -55,7 +53,6 @@ class PlaybackController : public IPlaybackController, public muse::actions::Act
     muse::ContextInject<muse::audio::IPlayback> playback = { this };
     muse::ContextInject<ISoundProfilesRepository> profilesRepo = { this };
     muse::ContextInject<muse::IInteractive> interactive = { this };
-    muse::ContextInject<muse::tours::IToursService> tours = { this };
 
 public:
     PlaybackController(const muse::modularity::ContextPtr& iocCtx);
@@ -128,10 +125,6 @@ public:
 
     bool canReceiveAction(const muse::actions::ActionCode& code) const override;
 
-    const std::map<muse::audio::TrackId, muse::audio::AudioResourceMeta>& onlineSounds() const override;
-    muse::async::Notification onlineSoundsChanged() const override;
-    muse::Progress onlineSoundsProcessingProgress() const override;
-
 private:
     muse::audio::IPlayerPtr currentPlayer() const;
 
@@ -161,7 +154,7 @@ private:
     void onSelectionChanged();
     void seekRangeSelection();
 
-    void onAudioResourceChanged(const muse::audio::TrackId trackId, const mu::engraving::InstrumentTrackId& instrumentTrackId,
+    void onAudioResourceChanged(const mu::engraving::InstrumentTrackId& instrumentTrackId,
                                 const muse::audio::AudioResourceMeta& oldMeta, const muse::audio::AudioResourceMeta& newMeta);
 
     bool shouldLoadDrumset(const engraving::InstrumentTrackId& instrumentTrackId, const muse::audio::AudioResourceMeta& oldMeta,
@@ -169,8 +162,8 @@ private:
 
     void addSoundFlagsIfNeed(const std::vector<engraving::EngravingItem*>& selection);
 
-    void togglePlay(bool showErrors = true);
-    void playFromSelection(bool showErrors = true);
+    void togglePlay();
+    void playFromSelection();
     void rewind(const muse::actions::ActionData& args);
     void play();
     void pause(bool select = false);
@@ -265,7 +258,6 @@ private:
     bool m_isRangeSelection = false;
 
     DrumsetLoader m_drumsetLoader;
-    std::unique_ptr<OnlineSoundsController> m_onlineSoundsController;
 
     bool m_measureInputLag = false;
 };

@@ -30,7 +30,6 @@ import Muse.Ui
 import Muse.UiComponents
 import MuseScore.NotationScene
 import MuseScore.Braille
-import MuseScore.Playback
 
 import "internal"
 
@@ -220,11 +219,6 @@ FocusScope {
                         onClosed: {
                             notationView.onElementPopupIsOpenChanged(AbstractElementPopupModel.TYPE_UNDEFINED)
                         }
-                    }
-
-                    NotationRegionsBeingProcessedView {
-                        notationViewRect: Qt.rect(notationView.x, notationView.y, notationView.width, notationView.height)
-                        notationViewMatrix: notationView.matrix
                     }
                 }
 

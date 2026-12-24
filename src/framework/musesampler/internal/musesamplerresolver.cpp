@@ -66,12 +66,11 @@ InstrumentInfo findInstrument(MuseSamplerLibHandlerPtr libHandler, const AudioRe
 
     auto instrumentList = libHandler->getInstrumentList();
 
-    while (auto instrument = libHandler->getNextInstrument(instrumentList)) {
+    while (auto instrument = libHandler->nextLocalInstrument(instrumentList)) {
         const int instrumentId = libHandler->getInstrumentId(instrument);
 
         if (resourceMeta.attributeVal(u"museUID") == String::number(instrumentId)) {
-            const bool isOnline = libHandler->isOnlineInstrument(instrument);
-            return { instrumentId, instrument, isOnline };
+            return { instrumentId, instrument };
         }
     }
 
@@ -187,13 +186,12 @@ AudioResourceMetaList MuseSamplerResolver::resolveResources() const
     }
 
     auto instrumentList = m_libHandler->getInstrumentList();
-    while (auto instrument = m_libHandler->getNextInstrument(instrumentList)) {
+    while (auto instrument = m_libHandler->nextLocalInstrument(instrumentList)) {
         const int instrumentId = m_libHandler->getInstrumentId(instrument);
         const String internalName = String::fromUtf8(m_libHandler->getInstrumentName(instrument));
         const String internalCategory = String::fromUtf8(m_libHandler->getInstrumentCategory(instrument));
         const String instrumentSoundId = String::fromUtf8(m_libHandler->getMpeSoundId(instrument));
         const String vendorName = String::fromUtf8(m_libHandler->getInstrumentVendorName(instrument));
-        const bool isOnline = m_libHandler->isOnlineInstrument(instrument);
 
         String instrumentPackName = String::fromUtf8(m_libHandler->getInstrumentPackName(instrument));
         if (instrumentPackName.empty()) {
@@ -212,10 +210,6 @@ AudioResourceMetaList MuseSamplerResolver::resolveResources() const
             { u"museName", internalName },
             { u"museUID", String::fromStdString(std::to_string(instrumentId)) },
         };
-
-        if (isOnline) {
-            meta.attributes.insert(std::make_pair(u"isOnline", String::number(1)));
-        }
 
         result.push_back(std::move(meta));
     }
@@ -293,7 +287,7 @@ float MuseSamplerResolver::defaultReverbLevel(const String& instrumentSoundId) c
     }
 
     auto instrumentList = m_libHandler->getInstrumentList();
-    while (auto instrument = m_libHandler->getNextInstrument(instrumentList)) {
+    while (auto instrument = m_libHandler->nextLocalInstrument(instrumentList)) {
         String soundId = String::fromUtf8(m_libHandler->getMpeSoundId(instrument));
 
         if (instrumentSoundId == soundId) {
@@ -323,7 +317,7 @@ std::vector<Instrument> MuseSamplerResolver::instruments() const
     std::vector<Instrument> result;
 
     auto instrumentList = m_libHandler->getInstrumentList();
-    while (auto msInstrument = m_libHandler->getNextInstrument(instrumentList)) {
+    while (auto msInstrument = m_libHandler->nextLocalInstrument(instrumentList)) {
         const char* json_cstr = m_libHandler->getInstrumentInfoJson(msInstrument);
         if (!json_cstr) {
             continue;

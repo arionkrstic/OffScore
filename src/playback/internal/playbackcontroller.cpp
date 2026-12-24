@@ -24,7 +24,6 @@
 #include "async/notifylist.h"
 
 #include "modularity/ioc.h"
-#include "onlinesoundscontroller.h"
 
 #include "playbacktypes.h"
 
@@ -100,7 +99,7 @@ static std::string resolveAuxTrackTitle(aux_channel_idx_t index, const AudioOutp
 }
 
 PlaybackController::PlaybackController(const muse::modularity::ContextPtr& iocCtx)
-    : muse::Contextable(iocCtx), m_drumsetLoader(iocCtx), m_onlineSoundsController(std::make_unique<OnlineSoundsController>(iocCtx))
+    : muse::Contextable(iocCtx), m_drumsetLoader(iocCtx)
 {
 }
 
@@ -128,8 +127,6 @@ void PlaybackController::init()
     dispatcher()->reg(this, PLAYBACK_SETUP, this, &PlaybackController::openPlaybackSetupDialog);
     dispatcher()->reg(this, TOGGLE_HEAR_PLAYBACK_WHEN_EDITING_CODE, this, &PlaybackController::toggleHearPlaybackWhenEditing);
     dispatcher()->reg(this, "playback-reload-cache", this, &PlaybackController::reloadPlaybackCache);
-
-    m_onlineSoundsController->regActions();
 
     globalContext()->currentNotationChanged().onNotify(this, [this]() {
         onNotationChanged();
@@ -450,7 +447,7 @@ void PlaybackController::seekRangeSelection()
     seekRawTick(startTick);
 }
 
-void PlaybackController::onAudioResourceChanged(const TrackId trackId, const InstrumentTrackId& instrumentTrackId,
+void PlaybackController::onAudioResourceChanged(const InstrumentTrackId& instrumentTrackId,
                                                 const AudioResourceMeta& oldMeta, const AudioResourceMeta& newMeta)
 {
     INotationPlaybackPtr notationPlayback = this->notationPlayback();
@@ -467,15 +464,6 @@ void PlaybackController::onAudioResourceChanged(const TrackId trackId, const Ins
     }
 
     notationPlayback->removeSoundFlags({ instrumentTrackId });
-
-    if (audio::isOnlineAudioResource(newMeta)) {
-        m_onlineSoundsController->addOnlineTrack(trackId, newMeta);
-        tours()->onEvent(u"online_sounds_added");
-        notationPlayback->setSendEventsOnScoreChange(instrumentTrackId, true);
-    } else if (audio::isOnlineAudioResource(oldMeta)) {
-        m_onlineSoundsController->removeOnlineTrack(trackId);
-        notationPlayback->setSendEventsOnScoreChange(instrumentTrackId, false);
-    }
 }
 
 bool PlaybackController::shouldLoadDrumset(const engraving::InstrumentTrackId& instrumentTrackId,
@@ -613,15 +601,10 @@ void PlaybackController::onSelectionChanged()
     updateSoloMuteStates();
 }
 
-void PlaybackController::togglePlay(bool showErrors)
+void PlaybackController::togglePlay()
 {
     if (!isPlayAllowed()) {
         LOGW() << "playback not allowed";
-        return;
-    }
-
-    if (showErrors && m_onlineSoundsController->shouldShowOnlineSoundsProcessingError(isPlaying())) {
-        m_onlineSoundsController->showOnlineSoundsProcessingError([this]() { togglePlay(false /*showErrors*/); });
         return;
     }
 
@@ -649,13 +632,8 @@ void PlaybackController::togglePlay(bool showErrors)
     }
 }
 
-void PlaybackController::playFromSelection(bool showErrors)
+void PlaybackController::playFromSelection()
 {
-    if (showErrors && m_onlineSoundsController->shouldShowOnlineSoundsProcessingError(isPlaying())) {
-        m_onlineSoundsController->showOnlineSoundsProcessingError([this]() { playFromSelection(false /*showErrors*/); });
-        return;
-    }
-
     int startTick = 0;
 
     if (!selection()->isNone()) {
@@ -787,12 +765,9 @@ void PlaybackController::onPlaybackStatusChanged()
         return;
     }
 
-    bool playing = isPlaying();
-    const auto& onlineSounds = m_onlineSoundsController->onlineSounds();
-
+    const bool playing = isPlaying();
     for (const auto& pair : m_instrumentTrackIdMap) {
-        bool shouldSendOnScoreChange = playing || muse::contains(onlineSounds, pair.second);
-        notationPlayback()->setSendEventsOnScoreChange(pair.first, shouldSendOnScoreChange);
+        notationPlayback()->setSendEventsOnScoreChange(pair.first, playing);
     }
 }
 
@@ -1065,8 +1040,6 @@ void PlaybackController::resetCurrentSequence()
 
     m_player = nullptr;
     globalContext()->setCurrentPlayer(nullptr);
-
-    m_onlineSoundsController->resetCurrentSequence();
 }
 
 void PlaybackController::addTrack(const InstrumentTrackId& instrumentTrackId, bool projectHadNoAudioSettings,
@@ -1172,14 +1145,6 @@ void PlaybackController::doAddTrack(const InstrumentTrackId& instrumentTrackId, 
 
         if (shouldLoadDrumset(instrumentTrackId, originMeta, appliedParams.in.resourceMeta)) {
             m_drumsetLoader.loadDrumset(m_notation, instrumentTrackId, appliedParams.in.resourceMeta);
-        }
-
-        if (muse::audio::isOnlineAudioResource(appliedParams.in.resourceMeta)) {
-            m_onlineSoundsController->addOnlineTrack(trackId, appliedParams.in.resourceMeta);
-
-            if (notationPlayback()) {
-                notationPlayback()->setSendEventsOnScoreChange(instrumentTrackId, true);
-            }
         }
     })
     .onReject(this, [instrumentTrackId, onFinished](int code, const std::string& msg) {
@@ -1290,8 +1255,6 @@ void PlaybackController::removeTrack(const InstrumentTrackId& instrumentTrackId)
         }
     }
 
-    m_onlineSoundsController->removeOnlineTrack(search->second);
-
     m_trackRemoved.send(search->second);
     m_instrumentTrackIdMap.erase(instrumentTrackId);
 }
@@ -1318,7 +1281,6 @@ void PlaybackController::setupNewCurrentSequence(const TrackSequenceId sequenceI
     playback()->removeAllTracks(m_currentSequenceId);
 
     m_currentSequenceId = sequenceId;
-    m_onlineSoundsController->setCurrentSequence(sequenceId);
     m_player = playback()->player(sequenceId);
     globalContext()->setCurrentPlayer(m_player);
 
@@ -1356,7 +1318,7 @@ void PlaybackController::subscribeOnAudioParamsChanges()
 
         if (search != m_instrumentTrackIdMap.end()) {
             const AudioResourceMeta& oldMeta = audioSettings()->trackInputParams(search->first).resourceMeta;
-            onAudioResourceChanged(trackId, search->first, oldMeta, params.resourceMeta);
+            onAudioResourceChanged(search->first, oldMeta, params.resourceMeta);
 
             audioSettings()->setTrackInputParams(search->first, params);
         }
@@ -1821,21 +1783,6 @@ bool PlaybackController::canReceiveAction(const ActionCode& code) const
     }
 
     return true;
-}
-
-const std::map<TrackId, AudioResourceMeta>& PlaybackController::onlineSounds() const
-{
-    return m_onlineSoundsController->onlineSounds();
-}
-
-muse::async::Notification PlaybackController::onlineSoundsChanged() const
-{
-    return m_onlineSoundsController->onlineSoundsChanged();
-}
-
-muse::Progress PlaybackController::onlineSoundsProcessingProgress() const
-{
-    return m_onlineSoundsController->onlineSoundsProcessingProgress();
 }
 
 muse::audio::secs_t PlaybackController::playedTickToSecs(int tick) const

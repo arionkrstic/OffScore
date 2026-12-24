@@ -26,7 +26,7 @@ using namespace mu::musesounds;
 
 bool MuseSamplerCheckStatusScenarioStub::alreadyChecked() const
 {
-    return false;
+    return true;
 }
 
 void MuseSamplerCheckStatusScenarioStub::checkAndShowStatusIfNeed()

@@ -37,10 +37,6 @@ qt_add_qml_module(playback_qml
         mixerpanelmodel.cpp
         mixerpanelmodel.h
         msbasicpresetscategories.h
-        notationregionsbeingprocessedmodel.cpp
-        notationregionsbeingprocessedmodel.h
-        onlinesoundsstatusmodel.cpp
-        onlinesoundsstatusmodel.h
         outputresourceitem.cpp
         outputresourceitem.h
         playbackloadingmodel.cpp
@@ -52,7 +48,6 @@ qt_add_qml_module(playback_qml
         soundprofilesmodel.cpp
         soundprofilesmodel.h
     QML_FILES
-        internal/AudioProcessingProgressBar.qml
         internal/AudioResourceControl.qml
         internal/AuxSendControl.qml
         internal/KnobControl.qml
@@ -75,7 +70,6 @@ qt_add_qml_module(playback_qml
         internal/VolumePressureMeter.qml
         internal/VolumeSlider.qml
         MixerPanel.qml
-        NotationRegionsBeingProcessedView.qml
         OnlineSoundsStatusView.qml
         PlaybackLoadingInfo.qml
         PlaybackToolBar.qml

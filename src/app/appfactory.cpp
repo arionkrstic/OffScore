@@ -225,11 +225,7 @@
 #include "stubs/instrumentsscene/instrumentsscenestubmodule.h"
 #endif
 
-#ifdef MUE_BUILD_MUSESOUNDS_MODULE
-#include "musesounds/musesoundsmodule.h"
-#else
 #include "stubs/musesounds/musesoundsstubmodule.h"
-#endif
 
 #ifdef MUE_BUILD_NOTATION_MODULE
 #include "notation/notationmodule.h"

@@ -35,13 +35,6 @@ public:
 
     virtual void setConfig(const AudioEngineConfig& conf) = 0;
 
-    virtual bool autoProcessOnlineSoundsInBackground() const = 0;
-    virtual async::Channel<bool> autoProcessOnlineSoundsInBackgroundChanged() const = 0;
-
-    virtual bool isLazyProcessingOfOnlineSoundsEnabled() const = 0;
-    virtual void setIsLazyProcessingOfOnlineSoundsEnabled(bool enabled) = 0;
-    virtual async::Channel<bool> isLazyProcessingOfOnlineSoundsEnabledChanged() const = 0;
-
     virtual bool useSoundFontLowPassFilter() const = 0;
     virtual async::Channel<bool> useSoundFontLowPassFilterChanged() const = 0;
 

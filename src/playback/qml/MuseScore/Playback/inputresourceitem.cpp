@@ -44,7 +44,6 @@ using namespace muse::audio::synth;
 static const QString VST_MENU_ITEM_ID("VST3");
 static const QString SOUNDFONTS_MENU_ITEM_ID("SoundFonts");
 static const QString MUSE_MENU_ITEM_ID("MuseSounds");
-static const QString GET_MORE_SOUNDS_ID("getMoreSounds");
 
 static const muse::String MS_BASIC_SOUNDFONT_NAME(u"MS Basic");
 
@@ -83,6 +82,12 @@ void InputResourceItem::requestAvailableResources()
         updateAvailableResources(availableResources);
 
         QVariantList result;
+        auto appendGroup = [this, &result](const QVariantMap& group) {
+            if (!result.isEmpty()) {
+                result << buildSeparator();
+            }
+            result << group;
+        };
 
         if (!isBlank()) {
             QString currentResourceId = QString::fromStdString(m_currentInputParams.resourceMeta.id);
@@ -90,33 +95,22 @@ void InputResourceItem::requestAvailableResources()
             result << buildMenuItem(makeMenuResourceItemId(m_currentInputParams.resourceMeta.type, currentResourceId),
                                     title(),
                                     /*checked*/ true, /*subItems*/ QVariantList(), /*includeInFilteredLists*/ false);
-
-            result << buildSeparator();
         }
 
         auto museResourcesSearch = m_availableResourceMap.find(AudioResourceType::MuseSamplerSoundPack);
         if (museResourcesSearch != m_availableResourceMap.end()) {
-            result << buildMuseMenuItem(museResourcesSearch->second);
-
-            result << buildSeparator();
+            appendGroup(buildMuseMenuItem(museResourcesSearch->second));
         }
 
         auto vstResourcesSearch = m_availableResourceMap.find(AudioResourceType::VstPlugin);
         if (vstResourcesSearch != m_availableResourceMap.end()) {
-            result << buildVstMenuItem(vstResourcesSearch->second);
-
-            result << buildSeparator();
+            appendGroup(buildVstMenuItem(vstResourcesSearch->second));
         }
 
         auto sfResourcesSearch = m_availableResourceMap.find(AudioResourceType::FluidSoundfont);
         if (sfResourcesSearch != m_availableResourceMap.end()) {
-            result << buildSoundFontsMenuItem(sfResourcesSearch->second);
+            appendGroup(buildSoundFontsMenuItem(sfResourcesSearch->second));
         }
-
-        result << buildSeparator();
-        QVariantMap getMore =  buildExternalLinkMenuItem(GET_MORE_SOUNDS_ID, muse::qtrc("playback", "Get more sounds"));
-        getMore["alwaysAppend"] = true; // Always add this to the end of our lists, ignoring filters
-        result << getMore;
 
         emit availableResourceListResolved(result);
     })
@@ -129,11 +123,6 @@ void InputResourceItem::requestAvailableResources()
 
 void InputResourceItem::handleMenuItem(const QString& menuItemId)
 {
-    if (menuItemId == GET_MORE_SOUNDS_ID) {
-        museHubLauncher()->open(musesounds::MuseHubPage::MuseSounds, "mixer_sounds");
-        return;
-    }
-
     AudioResourceType newResourceType = AudioResourceType::Undefined;
     AudioResourceId newResourceId;
     parseAudioResourceTypeAndId(menuItemId, newResourceType, newResourceId);

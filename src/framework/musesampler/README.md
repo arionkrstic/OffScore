@@ -1,3 +1,3 @@
-### MuseSampler 
+### MuseSampler
 
-Module for interaction with MuseSampler (with MuseSounds). See https://www.musehub.com/muse-sounds 
+Loads the local MuseSampler library and installed Muse Sounds instruments.
