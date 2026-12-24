@@ -48,6 +48,7 @@ public:
     RecentScoresModel(QObject* parent = nullptr);
 
     void load() override;
+    Q_INVOKABLE void loadLocal();
     Q_INVOKABLE void removeRecentScore(const QString& scorePath);
 
     QList<int> nonScoreItemIndices() const override;
@@ -62,5 +63,7 @@ private:
 
     QVariantMap makeItem(const RecentFile& file) const;
     int findRow(const muse::io::path_t& path) const;
+
+    bool m_localOnly = false;
 };
 }

@@ -40,11 +40,23 @@ RecentScoresModel::RecentScoresModel(QObject* parent)
 {
 }
 
+void RecentScoresModel::loadLocal()
+{
+    m_localOnly = true;
+    load();
+}
+
 void RecentScoresModel::load()
 {
     reloadRecentScores();
 
     recentFilesController()->recentFilesListChanged().onReceive(this, [this](const RecentFilesChange& change) {
+        // A path change can move a score into or out of the local list.
+        if (m_localOnly) {
+            reloadRecentScores();
+            return;
+        }
+
         if (const RecentFilePrepended* prepended = std::get_if<RecentFilePrepended>(&change)) {
             prependItem(prepended->file);
         } else if (const RecentFilePathChanged* pathChanged = std::get_if<RecentFilePathChanged>(&change)) {
@@ -84,6 +96,9 @@ void RecentScoresModel::reloadRecentScores()
     items.push_back(noResultsFoundItem);
 
     for (const RecentFile& file : recentScores) {
+        if (m_localOnly && configuration()->isCloudProject(file.path)) {
+            continue;
+        }
         items.push_back(makeItem(file));
     }
 
