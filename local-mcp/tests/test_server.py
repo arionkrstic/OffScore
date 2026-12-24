@@ -17,7 +17,8 @@ def test_tools_are_registered_and_documented():
             return await client.list_tools()
 
     tools = run(check())
-    assert tools, "no tools registered"
+    # Local mode must expose the full catalog, not a reduced offline subset.
+    assert len({tool.name for tool in tools}) >= 108
 
     problems = []
     for tool in tools:

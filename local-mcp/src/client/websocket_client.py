@@ -5,6 +5,8 @@ commands ({"action": ..., "params": {...}}) and reads its JSON replies.
 """
 
 import asyncio
+import inspect
+import ipaddress
 import json
 import logging
 import os
@@ -12,6 +14,7 @@ from typing import Any, Dict, Optional
 
 import websockets
 from fastmcp.exceptions import ToolError
+from websockets.uri import parse_uri
 
 logger = logging.getLogger("MuseScoreMCP.Client")
 
@@ -23,6 +26,45 @@ NOT_CONNECTED = (
     "plugin from Plugins → MuseScore API Server, then try again."
 )
 """The error when the plugin's server cannot be reached."""
+
+
+# websockets 15 introduced automatic proxy discovery and the proxy option.
+_PROXY_OPTIONS = (
+    {"proxy": None}
+    if "proxy" in inspect.signature(websockets.connect).parameters
+    else {}
+)
+
+
+def _loopback(host: str) -> str:
+    if host == "localhost":
+        return "127.0.0.1"
+    address = ipaddress.ip_address(host)
+    if not address.is_loopback or "%" in host:
+        raise ValueError("MuseScore connections require a loopback address.")
+    return str(address)
+
+
+def local_uri(host: str, port: int) -> str:
+    """Build a numeric loopback URI without relying on DNS."""
+    host = _loopback(host)
+    if type(port) is not int or not 1 <= port <= 65535:
+        raise ValueError("Invalid MuseScore port.")
+    if ":" in host:
+        host = f"[{host}]"
+    return f"ws://{host}:{port}"
+
+
+def local_connect(uri: str, **options: Any):
+    """Pin the TCP destination even if a local service sends a redirect."""
+    endpoint = parse_uri(uri)
+    return websockets.connect(
+        uri,
+        host=_loopback(endpoint.host),
+        port=endpoint.port,
+        **_PROXY_OPTIONS,
+        **options,
+    )
 
 
 def unwrap_result(response: dict) -> dict:
@@ -67,7 +109,7 @@ class MuseScoreClient:
     sent is never sent again, so a lost reply cannot apply it twice.
 
     Attributes:
-        uri (str): The plugin's WebSocket address, e.g. "ws://localhost:8765".
+        uri (str): The plugin's WebSocket address, e.g. "ws://127.0.0.1:8765".
         websocket (Optional[ClientConnection]): The open connection, or None
             when not connected.
         timeout (float): Seconds to wait for the plugin's reply.
@@ -75,7 +117,7 @@ class MuseScoreClient:
     Example:
         >>> client = MuseScoreClient()
         >>> client.uri
-        'ws://localhost:8765'
+        'ws://127.0.0.1:8765'
         >>> client.websocket is None
         True
     """
@@ -94,7 +136,7 @@ class MuseScoreClient:
             timeout (Optional[float]): Seconds to wait for a reply. Defaults to
                 $MUSESCORE_TIMEOUT, or DEFAULT_TIMEOUT when that is not set.
         """
-        self.uri = f"ws://{host}:{port}"
+        self.uri = local_uri(host, port)
         self.websocket = None
         self.timeout = (
             timeout
@@ -131,7 +173,7 @@ class MuseScoreClient:
         """
         try:
             # Score analyses of large scores can exceed the 1 MiB default frame limit.
-            self.websocket = await websockets.connect(self.uri, max_size=None)
+            self.websocket = await local_connect(self.uri, max_size=None)
             logger.info(f"Connected to MuseScore API at {self.uri}")
             return True
         except Exception as e:

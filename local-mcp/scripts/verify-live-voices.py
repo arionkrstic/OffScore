@@ -153,6 +153,7 @@ async def main() -> None:
         | {
             key: os.environ[key]
             for key in (
+                "MUSESCORE_BIN",
                 "MUSESCORE_EXECUTABLE",
                 "PYTHONUTF8",
                 "PYTHONIOENCODING",
