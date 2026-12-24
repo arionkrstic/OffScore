@@ -46,26 +46,18 @@ static const Settings::Key LAST_OPENED_PROJECTS_PATH(module_name, "application/p
 static const Settings::Key LAST_OPENED_CONVERT_FILE_PATH(module_name, "application/paths/lastOpenedConvertFilePath");
 static const Settings::Key LAST_SAVED_PROJECTS_PATH(module_name, "application/paths/lastSavedProjectsPath");
 static const Settings::Key USER_PROJECTS_PATH(module_name, "application/paths/myScores");
-static const Settings::Key SHOULD_ASK_SAVE_LOCATION_TYPE(module_name, "project/shouldAskSaveLocationType");
-static const Settings::Key LAST_USED_SAVE_LOCATION_TYPE(module_name, "project/lastUsedSaveLocationType");
 static const Settings::Key SHOULD_WARN_BEFORE_PUBLISH(module_name, "project/shouldWarnBeforePublish");
 static const Settings::Key SHOULD_WARN_BEFORE_SAVING_PUBLICLY_TO_CLOUD(module_name, "project/shouldWarnBeforeSavingPubliclyToCloud");
-static const Settings::Key HOME_SCORES_PAGE_TAB_INDEX(module_name, "project/homeScoresPageTabIndex");
 static const Settings::Key HOME_SCORES_PAGE_VIEW_TYPE(module_name, "project/homeScoresPageViewType");
 static const Settings::Key PREFERRED_SCORE_CREATION_MODE_KEY(module_name, "project/preferredScoreCreationMode");
 static const Settings::Key MIGRATION_OPTIONS(module_name, "project/migration");
 static const Settings::Key AUTOSAVE_ENABLED_KEY(module_name, "project/autoSaveEnabled");
 static const Settings::Key AUTOSAVE_INTERVAL_KEY(module_name, "project/autoSaveInterval");
-static const Settings::Key ALSO_SHARE_AUDIO_COM_AFTER_PUBLISH(module_name, "project/alsoShareAudioCom");
-static const Settings::Key SHOW_ALSO_SHARE_AUDIO_COM_DIALOG(module_name, "project/showAlsoShareAudioComDialog");
 static const Settings::Key HAS_ASKED_ALSO_SHARE_AUDIO_COM(module_name, "project/hasAskedAlsoShareAudioCom");
 static const Settings::Key SHOULD_DESTINATION_FOLDER_BE_OPENED_ON_EXPORT(module_name, "project/shouldDestinationFolderBeOpenedOnExport");
-static const Settings::Key OPEN_DETAILED_PROJECT_UPLOADED_DIALOG(module_name, "project/openDetailedProjectUploadedDialog");
 static const Settings::Key HAS_ASKED_AUDIO_GENERATION_SETTINGS(module_name, "project/hasAskedAudioGenerationSettings");
 static const Settings::Key GENERATE_AUDIO_TIME_PERIOD_TYPE_KEY(module_name, "project/generateAudioTimePeriodType");
 static const Settings::Key NUMBER_OF_SAVES_TO_GENERATE_AUDIO_KEY(module_name, "project/numberOfSavesToGenerateAudio");
-static const Settings::Key SHOW_CONVERT_FILE_PROCESSING_DIALOG(module_name, "project/showConvertFileProcessingDialog");
-static const Settings::Key SHOW_CLOUD_IS_NOT_AVAILABLE_WARNING(module_name, "project/showCloudIsNotAvailableWarning");
 static const Settings::Key DISABLE_VERSION_CHECKING(module_name, "project/disableVersionChecking");
 static const Settings::Key CREATE_BACKUP_BEFORE_SAVING(module_name, "project/createBackupBeforeSaving");
 
@@ -93,12 +85,7 @@ void ProjectConfiguration::init()
     Val preferredScoreCreationMode = Val(PreferredScoreCreationMode::FromInstruments);
     settings()->setDefaultValue(PREFERRED_SCORE_CREATION_MODE_KEY, preferredScoreCreationMode);
 
-    settings()->setDefaultValue(HOME_SCORES_PAGE_TAB_INDEX, Val(0));
-
     settings()->setDefaultValue(HOME_SCORES_PAGE_VIEW_TYPE, Val(HomeScoresPageViewType::Grid));
-
-    settings()->setDefaultValue(SHOULD_ASK_SAVE_LOCATION_TYPE, Val(true));
-    settings()->setDefaultValue(LAST_USED_SAVE_LOCATION_TYPE, Val(SaveLocationType::Undefined));
 
     settings()->setDefaultValue(SHOULD_WARN_BEFORE_PUBLISH, Val(true));
     settings()->setDefaultValue(SHOULD_WARN_BEFORE_SAVING_PUBLICLY_TO_CLOUD, Val(true));
@@ -113,18 +100,9 @@ void ProjectConfiguration::init()
         m_autoSaveIntervalChanged.send(val.toInt());
     });
 
-    settings()->setDefaultValue(ALSO_SHARE_AUDIO_COM_AFTER_PUBLISH, Val(true));
-    settings()->valueChanged(ALSO_SHARE_AUDIO_COM_AFTER_PUBLISH).onReceive(nullptr, [this](const Val& val) {
-        m_alsoShareAudioComChanged.send(val.toBool());
-    });
-
-    settings()->setDefaultValue(SHOW_ALSO_SHARE_AUDIO_COM_DIALOG, Val(true));
     settings()->setDefaultValue(HAS_ASKED_ALSO_SHARE_AUDIO_COM, Val(false));
 
-    settings()->setDefaultValue(SHOW_CONVERT_FILE_PROCESSING_DIALOG, Val(true));
-
     settings()->setDefaultValue(SHOULD_DESTINATION_FOLDER_BE_OPENED_ON_EXPORT, Val(false));
-    settings()->setDefaultValue(OPEN_DETAILED_PROJECT_UPLOADED_DIALOG, Val(true));
     settings()->setDefaultValue(HAS_ASKED_AUDIO_GENERATION_SETTINGS, Val(false));
     settings()->setDefaultValue(GENERATE_AUDIO_TIME_PERIOD_TYPE_KEY, Val(static_cast<int>(GenerateAudioTimePeriodType::Never)));
     settings()->valueChanged(GENERATE_AUDIO_TIME_PERIOD_TYPE_KEY).onReceive(nullptr, [this](const Val& val) {
@@ -134,7 +112,6 @@ void ProjectConfiguration::init()
     settings()->valueChanged(NUMBER_OF_SAVES_TO_GENERATE_AUDIO_KEY).onReceive(nullptr, [this](const Val& val) {
         m_numberOfSavesToGenerateAudioChanged.send(val.toInt());
     });
-    settings()->setDefaultValue(SHOW_CLOUD_IS_NOT_AVAILABLE_WARNING, Val(true));
 
     settings()->setDefaultValue(DISABLE_VERSION_CHECKING, Val(false));
 
@@ -150,8 +127,6 @@ void ProjectConfiguration::init()
     if (!userProjectsPath().empty()) {
         fileSystem()->makePath(userProjectsPath());
     }
-
-    fileSystem()->makePath(cloudProjectsPath());
 }
 
 muse::io::path_t ProjectConfiguration::recentFilesJsonPath() const
@@ -282,12 +257,11 @@ muse::io::path_t ProjectConfiguration::defaultConvertFilePath() const
 
 bool ProjectConfiguration::shouldAskSaveLocationType() const
 {
-    return settings()->value(SHOULD_ASK_SAVE_LOCATION_TYPE).toBool();
+    return false;
 }
 
-void ProjectConfiguration::setShouldAskSaveLocationType(bool shouldAsk)
+void ProjectConfiguration::setShouldAskSaveLocationType(bool)
 {
-    settings()->setSharedValue(SHOULD_ASK_SAVE_LOCATION_TYPE, Val(shouldAsk));
 }
 
 muse::io::path_t ProjectConfiguration::legacyCloudProjectsPath() const
@@ -420,12 +394,11 @@ std::string ProjectConfiguration::uniqueFileNameAddition(const io::path_t& filen
 
 SaveLocationType ProjectConfiguration::lastUsedSaveLocationType() const
 {
-    return settings()->value(LAST_USED_SAVE_LOCATION_TYPE).toEnum<SaveLocationType>();
+    return SaveLocationType::Local;
 }
 
-void ProjectConfiguration::setLastUsedSaveLocationType(SaveLocationType type)
+void ProjectConfiguration::setLastUsedSaveLocationType(SaveLocationType)
 {
-    settings()->setSharedValue(LAST_USED_SAVE_LOCATION_TYPE, Val(type));
 }
 
 bool ProjectConfiguration::shouldWarnBeforePublish() const
@@ -450,14 +423,11 @@ void ProjectConfiguration::setShouldWarnBeforeSavingPubliclyToCloud(bool shouldW
 
 int ProjectConfiguration::homeScoresPageTabIndex() const
 {
-    return settings()->value(HOME_SCORES_PAGE_TAB_INDEX).toInt();
+    return 0;
 }
 
-void ProjectConfiguration::setHomeScoresPageTabIndex(int index)
+void ProjectConfiguration::setHomeScoresPageTabIndex(int)
 {
-    // Intentionally not directly synced between instances
-    // (it would be weird if you switch the tab in one instance, and the others suddenly switch too)
-    settings()->setLocalValue(HOME_SCORES_PAGE_TAB_INDEX, Val(index));
 }
 
 IProjectConfiguration::HomeScoresPageViewType ProjectConfiguration::homeScoresPageViewType() const
@@ -621,12 +591,11 @@ muse::async::Channel<int> ProjectConfiguration::autoSaveIntervalChanged() const
 
 bool ProjectConfiguration::alsoShareAudioCom() const
 {
-    return settings()->value(ALSO_SHARE_AUDIO_COM_AFTER_PUBLISH).toBool();
+    return false;
 }
 
-void ProjectConfiguration::setAlsoShareAudioCom(bool share)
+void ProjectConfiguration::setAlsoShareAudioCom(bool)
 {
-    settings()->setSharedValue(ALSO_SHARE_AUDIO_COM_AFTER_PUBLISH, Val(share));
 }
 
 muse::async::Channel<bool> ProjectConfiguration::alsoShareAudioComChanged() const
@@ -636,12 +605,11 @@ muse::async::Channel<bool> ProjectConfiguration::alsoShareAudioComChanged() cons
 
 bool ProjectConfiguration::showAlsoShareAudioComDialog() const
 {
-    return settings()->value(SHOW_ALSO_SHARE_AUDIO_COM_DIALOG).toBool();
+    return false;
 }
 
-void ProjectConfiguration::setShowAlsoShareAudioComDialog(bool show)
+void ProjectConfiguration::setShowAlsoShareAudioComDialog(bool)
 {
-    settings()->setSharedValue(SHOW_ALSO_SHARE_AUDIO_COM_DIALOG, Val(show));
 }
 
 bool ProjectConfiguration::hasAskedAlsoShareAudioCom() const
@@ -713,12 +681,11 @@ QUrl ProjectConfiguration::termsOfUseUrl() const
 
 bool ProjectConfiguration::openDetailedProjectUploadedDialog() const
 {
-    return settings()->value(OPEN_DETAILED_PROJECT_UPLOADED_DIALOG).toBool();
+    return false;
 }
 
-void ProjectConfiguration::setOpenDetailedProjectUploadedDialog(bool show)
+void ProjectConfiguration::setOpenDetailedProjectUploadedDialog(bool)
 {
-    settings()->setSharedValue(OPEN_DETAILED_PROJECT_UPLOADED_DIALOG, Val(show));
 }
 
 bool ProjectConfiguration::hasAskedAudioGenerationSettings() const
@@ -776,12 +743,11 @@ muse::io::path_t ProjectConfiguration::projectBackupPath(const muse::io::path_t&
 
 bool ProjectConfiguration::showCloudIsNotAvailableWarning() const
 {
-    return settings()->value(SHOW_CLOUD_IS_NOT_AVAILABLE_WARNING).toBool();
+    return false;
 }
 
-void ProjectConfiguration::setShowCloudIsNotAvailableWarning(bool show)
+void ProjectConfiguration::setShowCloudIsNotAvailableWarning(bool)
 {
-    settings()->setSharedValue(SHOW_CLOUD_IS_NOT_AVAILABLE_WARNING, Val(show));
 }
 
 bool ProjectConfiguration::createBackupBeforeSaving() const
@@ -806,12 +772,11 @@ void ProjectConfiguration::setDisableVersionChecking(bool disable)
 
 bool ProjectConfiguration::showConvertFileProcessingDialog() const
 {
-    return settings()->value(SHOW_CONVERT_FILE_PROCESSING_DIALOG).toBool();
+    return false;
 }
 
-void ProjectConfiguration::setShowConvertFileProcessingDialog(bool show)
+void ProjectConfiguration::setShowConvertFileProcessingDialog(bool)
 {
-    settings()->setSharedValue(SHOW_CONVERT_FILE_PROCESSING_DIALOG, Val(show));
 }
 
 muse::io::path_t ProjectConfiguration::watchedConvertsJsonPath() const

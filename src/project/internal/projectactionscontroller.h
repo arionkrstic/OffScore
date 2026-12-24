@@ -34,19 +34,12 @@
 #include "actions/iactionsdispatcher.h"
 #include "multiwindows/imultiwindowsprovider.h"
 #include "multiwindows/iprojectprovider.h"
-#include "cloud/musescorecom/imusescorecomservice.h"
-#include "cloud/audiocom/iaudiocomservice.h"
 #include "playback/iplaybackcontroller.h"
 #include "print/iprintprovider.h"
-#include "iexportprojectscenario.h"
-#include "iconvertfiletoscorescenario.h"
 #include "inotationreadersregister.h"
 #include "iopensaveprojectscenario.h"
-#include "imscmetareader.h"
 #include "io/ifilesystem.h"
 #include "notation/inotationconfiguration.h"
-#include "musesounds/imusesoundscheckupdatescenario.h"
-#include "musesounds/imusesamplercheckstatusscenario.h"
 #include "extensions/iextensionsprovider.h"
 
 #include "async/asyncable.h"
@@ -64,23 +57,16 @@ class ProjectActionsController : public IProjectFilesController, public muse::mi
     muse::GlobalInject<muse::mi::IMultiWindowsProvider> multiwindowsProvider;
     muse::GlobalInject<notation::INotationConfiguration> notationConfiguration;
     muse::GlobalInject<muse::io::IFileSystem> fileSystem;
-    muse::GlobalInject<IMscMetaReader> mscMetaReader;
     muse::GlobalInject<IProjectCreator> projectCreator;
     muse::ContextInject<INotationReadersRegister> readers = { this };
     muse::ContextInject<IRecentFilesController> recentFilesController = { this };
     muse::ContextInject<IProjectAutoSaver> projectAutoSaver = { this };
     muse::ContextInject<IOpenSaveProjectScenario> openSaveProjectScenario = { this };
-    muse::ContextInject<IExportProjectScenario> exportProjectScenario = { this };
-    muse::ContextInject<IConvertFileToScoreScenario> convertFileToScoreScenario = { this };
     muse::ContextInject<muse::actions::IActionsDispatcher> dispatcher = { this };
     muse::ContextInject<muse::IInteractive> interactive = { this };
     muse::ContextInject<context::IGlobalContext> globalContext = { this };
-    muse::ContextInject<muse::cloud::IMuseScoreComService> museScoreComService = { this };
-    muse::ContextInject<muse::cloud::IAudioComService> audioComService = { this };
     muse::ContextInject<playback::IPlaybackController> playbackController = { this };
     muse::ContextInject<print::IPrintProvider> printProvider = { this };
-    muse::ContextInject<musesounds::IMuseSoundsCheckUpdateScenario> museSoundsCheckUpdateScenario = { this };
-    muse::ContextInject<musesounds::IMuseSamplerCheckStatusScenario> museSamplerCheckStatusScenario = { this };
     muse::ContextInject<muse::extensions::IExtensionsProvider> extensionsProvider = { this };
 
 public:
@@ -122,9 +108,6 @@ private:
 
     void openProject(const muse::actions::ActionData& args);
     muse::Ret openProject(const muse::io::path_t& path, const QString& displayNameOverride = QString());
-    void downloadAndOpenCloudProject(int scoreId, const QString& hash = QString(), const QString& secret = QString(), bool isOwner = true);
-    muse::Ret openMuseScoreUrl(const QUrl& url);
-    muse::Ret openScoreFromMuseScoreCom(const QUrl& url);
 
     bool shouldRetryLoadAfterError(const muse::Ret& ret, const muse::io::path_t& filepath);
     bool askIfUserAgreesToOpenProjectWithIncompatibleVersion(const std::string& errorText);
@@ -136,56 +119,12 @@ private:
     muse::IInteractive::Button askAboutSavingScore(INotationProjectPtr project);
 
     muse::Ret canSaveProject() const;
-    bool saveProject(SaveMode saveMode, SaveLocationType saveLocationType = SaveLocationType::Undefined, bool force = false);
+    bool saveProject(SaveMode saveMode);
     void saveProjectAt(const muse::actions::ActionData& args);
-    bool saveProjectAt(const SaveLocation& saveLocation, SaveMode saveMode = SaveMode::Save, bool force = false);
-    bool saveProjectToCloud(CloudProjectInfo info, SaveMode saveMode = SaveMode::Save);
+    bool saveProjectAt(const muse::io::path_t& path, SaveMode saveMode = SaveMode::Save);
 
-    struct AudioFile {
-        QString format;
-        std::shared_ptr<QIODevice> device = nullptr;
-
-        AudioFile() {}
-
-        bool isValid() const
-        {
-            return !format.isEmpty() && device != nullptr;
-        }
-    };
-
-    void publish();
-    void shareAudio(const AudioFile& existingAudio);
-    void shareAudio() { shareAudio(AudioFile()); }
-    void uploadAudioToAudioCom(const AudioFile& audio, const INotationProjectPtr& project, const CloudAudioInfo& info);
-    void alsoShareAudioCom(const AudioFile& audio);
-
-    muse::Ret askAudioGenerationSettings() const;
-    muse::RetVal<bool> needGenerateAudio(bool isPublic) const;
-    AudioFile exportMp3(const notation::INotationPtr notation) const;
-
-    void showUploadProgressDialog();
-    void closeUploadProgressDialog();
-
-    muse::Ret uploadProject(const CloudProjectInfo& info, const AudioFile& audio, bool openEditUrl, bool publishMode);
-    void uploadAudioToMuseScoreCom(const AudioFile& audio, const QUrl& sourceUrl, const QUrl& urlToOpen, bool isFirstSave,
-                                   bool publishMode);
-
-    void onProjectSuccessfullyUploaded(const QUrl& urlToOpen = QUrl(), bool isFirstSave = true);
-    muse::Ret onProjectUploadFailed(const muse::Ret& ret, const CloudProjectInfo& info, const AudioFile& audio, bool openEditUrl,
-                                    bool publishMode);
-
-    void onAudioSuccessfullyUploaded(const QUrl& urlToOpen);
-    void onAudioUploadFailed(const muse::Ret& ret);
-
-    void warnCloudIsNotAvailable();
-
-    bool askIfUserAgreesToSaveProjectWithErrors(const muse::Ret& ret, const SaveLocation& location);
-    void warnScoreWithoutPartsCannotBeSaved();
-    bool askIfUserAgreesToSaveCorruptedScore(const SaveLocation& location, const std::string& errorText, bool newlyCreated);
-    void warnCorruptedScoreCannotBeSavedOnCloud(const std::string& errorText, bool canRevert);
+    bool askIfUserAgreesToSaveProjectWithErrors(const muse::Ret& ret);
     bool askIfUserAgreesToSaveCorruptedScoreLocally(const std::string& errorText, bool canRevert);
-    bool askIfUserAgreesToSaveCorruptedScoreUponOpenning(const SaveLocation& location, const std::string& errorText);
-    void showErrCorruptedScoreCannotBeSaved(const SaveLocation& location, const std::string& errorText);
 
     void warnScoreCouldnotBeSaved(const muse::Ret& ret);
     void warnScoreCouldnotBeSaved(const std::string& errorText);
@@ -194,10 +133,6 @@ private:
     void revertCorruptedScoreToLastSaved();
 
     RecentFile makeRecentFile(INotationProjectPtr project);
-
-    void moveProject(INotationProjectPtr project, const muse::io::path_t& newPath, bool replace);
-
-    void convertFileToScore(const muse::actions::ActionData& args);
 
     void clearRecentScores();
 
@@ -211,9 +146,7 @@ private:
     muse::RetVal<INotationProjectPtr> loadProject(const muse::io::path_t& filePath);
     muse::Ret loadWithFallback(const std::shared_ptr<INotationProject>& project, const muse::io::path_t& loadPath,
                                const std::string& format);
-    muse::Ret doOpenProject(const muse::io::path_t& filePath);
-    muse::Ret doOpenCloudProject(const muse::io::path_t& filePath, const CloudProjectInfo& info, bool isOwner = true);
-    muse::Ret doOpenCloudProjectOffline(const muse::io::path_t& filePath, const QString& displayNameOverride);
+    muse::Ret doOpenProject(const muse::io::path_t& filePath, const QString& displayNameOverride = QString());
 
     muse::Ret doFinishOpenProject();
     muse::Ret openPageIfNeed(muse::Uri pageUri);
@@ -223,20 +156,9 @@ private:
 
     bool hasSelection() const;
 
-    QUrl scoreManagerUrl() const;
-
     bool m_isProjectSaving = false;
     bool m_isProjectClosing = false;
     bool m_isProjectProcessing = false;
-    bool m_isProjectPublishing = false;
-    bool m_isProjectUploading = false;
-    bool m_isAudioSharing = false;
-    bool m_isProjectDownloading = false;
-
-    muse::ProgressPtr m_uploadingProjectProgress = nullptr;
-    muse::ProgressPtr m_uploadingAudioProgress = nullptr;
-
-    int m_numberOfSavesToCloud = 0;
 
     ProjectBeingDownloaded m_projectBeingDownloaded;
     muse::async::Notification m_projectBeingDownloadedChanged;

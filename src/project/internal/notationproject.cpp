@@ -445,7 +445,7 @@ QString NotationProject::displayName() const
         return io::filename(m_path).toQString();
     }
 
-    if (isCloudProject()) {
+    if (isCloudProject() && !m_cloudInfo.name.isEmpty()) {
         return m_cloudInfo.name;
     }
 

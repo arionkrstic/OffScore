@@ -156,8 +156,7 @@ QVariantMap RecentScoresModel::makeItem(const RecentFile& file) const
     obj[PATH_KEY] = file.path.toQString();
     obj[SUFFIX_KEY] = QString::fromStdString(suffix);
     obj[FILE_SIZE_KEY] = fileSizeString;
-    obj[IS_CLOUD_KEY] = configuration()->isCloudProject(file.path);
-    obj[CLOUD_SCORE_ID_KEY] = configuration()->cloudScoreIdFromPath(file.path);
+    obj[IS_CLOUD_KEY] = false;
     obj[TIME_SINCE_MODIFIED_KEY] = DataFormatter::formatTimeSince(io::FileInfo(file.path).lastModified().date()).toQString();
     obj[IS_CREATE_NEW_KEY] = false;
     obj[IS_NO_RESULTS_FOUND_KEY] = false;
