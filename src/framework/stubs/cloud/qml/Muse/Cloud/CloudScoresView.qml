@@ -20,6 +20,11 @@ Rectangle {
 
     signal createNewScoreRequested()
     signal openScoreRequested(var scorePath, var displayName)
+    signal revealInFileBrowserRequested(string scorePath)
+    signal viewOnlineRequested(int scoreId)
+    signal deleteScoreRequested(int scoreId, string scoreName)
+
+    function refresh() {}
 
     StyledTextLabel {
         anchors.centerIn: parent

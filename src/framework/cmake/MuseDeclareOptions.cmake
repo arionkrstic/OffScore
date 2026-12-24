@@ -1,7 +1,8 @@
 include(CMakeDependentOption)
 
 macro(declare_muse_module_opt name def)
-    option(MUSE_MODULE_${name} "Build ${name} module" ${def})
+    # Optional conditions select the stub without discarding cached online preferences.
+    cmake_dependent_option(MUSE_MODULE_${name} "Build ${name} module" ${def} "${ARGN}" OFF)
 
     # 1. if we disable the module, the submodule values are irrelevant, as they will be ignored
     # 2. if we enable the module, all its submodules are enabled by default
@@ -38,11 +39,11 @@ set(MUSE_MODULE_AUDIO_WORKMODE 1 CACHE STRING "Audio subsystem work mode")
 declare_muse_module_opt(AUDIOPLUGINS ON)
 
 declare_muse_module_opt(AUTOBOT ON)
-declare_muse_module_opt(CLOUD ON)
-option(MUSE_MODULE_CLOUD_MUSESCORECOM "Enable MuseScore.com account" ON)
+declare_muse_module_opt(CLOUD ON "NOT MUE_OFFLINE")
+cmake_dependent_option(MUSE_MODULE_CLOUD_MUSESCORECOM "Enable MuseScore.com account" ON "MUSE_MODULE_CLOUD" OFF)
 
 declare_muse_module_opt(DIAGNOSTICS ON)
-option(MUSE_MODULE_DIAGNOSTICS_CRASHPAD_CLIENT "Enable crashpad client" OFF) # enable on CI
+cmake_dependent_option(MUSE_MODULE_DIAGNOSTICS_CRASHPAD_CLIENT "Enable crashpad client" OFF "NOT MUE_OFFLINE" OFF)
 set(MUSE_MODULE_DIAGNOSTICS_CRASHPAD_HANDLER_PATH "" CACHE FILEPATH "Path to custom crashpad_handler executable (optional)")
 set(MUSE_MODULE_DIAGNOSTICS_CRASHREPORT_URL "" CACHE STRING "URL where to send crash reports")
 
@@ -59,7 +60,7 @@ option(MUSE_MODULE_GLOBAL_LOGGER_DEBUGLEVEL "Enable logging debug level" ON)
 option(MUSE_MODULE_GLOBAL_MULTI_IOC "Enable multi ioc (multi windows)" OFF)
 
 declare_muse_module_opt(LANGUAGES ON)
-declare_muse_module_opt(LEARN ON)
+declare_muse_module_opt(LEARN ON "NOT MUE_OFFLINE")
 declare_muse_module_opt(MEDIA ON)
 declare_muse_module_opt(MIDI ON)
 declare_muse_module_opt(MIDIREMOTE ON)
@@ -69,8 +70,8 @@ declare_muse_module_opt(MULTIWINDOWS ON)
 declare_muse_module_opt(MUSESAMPLER ON)
 option(MUSE_MODULE_MUSESAMPLER_LOAD_IN_DEBUG "Load MuseSampler module in debug builds" OFF)
 
-declare_muse_module_opt(NETWORK ON)
-option(MUSE_MODULE_NETWORK_WEBSOCKET "Enable websocket support" OFF)
+declare_muse_module_opt(NETWORK ON "NOT MUE_OFFLINE")
+cmake_dependent_option(MUSE_MODULE_NETWORK_WEBSOCKET "Enable framework WebSocket APIs" OFF "MUSE_MODULE_NETWORK" OFF)
 
 declare_muse_module_opt(SHORTCUTS ON)
 
@@ -84,7 +85,7 @@ option(MUSE_MODULE_UI_SYSTEMDRAG_SUPPORTED "System drag supported" ON)
 option(MUSE_MODULE_UI_SYNCINTERACTIVE_SUPPORTED "Sync interactive supported" ON)
 option(MUSE_MODULE_UI_NAVIGATION_EXCLUDEPROJECT "Exclude the main project view from navigation" ON)
 
-declare_muse_module_opt(UPDATE ON)
+declare_muse_module_opt(UPDATE ON "NOT MUE_OFFLINE")
 
 set(VST3_SDK_VERSION "3.7")
 declare_muse_module_opt(VST OFF)
