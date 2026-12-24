@@ -94,7 +94,8 @@ void AdvancedPreferencesModel::load()
     Settings::Items items = settings()->items();
 
     for (auto it = items.cbegin(); it != items.cend(); ++it) {
-        if (it->second.canBeManuallyEdited) {
+        // Older sound modules register this promotion toggle as manually editable.
+        if (it->second.canBeManuallyEdited && it->second.key.key != "musesounds/checkForUpdate") {
             m_items << it->second;
 
             muse::Settings::Key key = it->second.key;

@@ -5,7 +5,7 @@
  * MuseScore Studio
  * Music Composition & Notation
  *
- * Copyright (C) 2025 MuseScore Limited and others
+ * Copyright (C) 2023 MuseScore Limited and others
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 3 as
@@ -19,35 +19,42 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-
 import QtQuick
 
-import Muse.Ui
 import Muse.UiComponents
 import MuseScore.Preferences
 
-BaseSection {
+import "internal"
+
+PreferencesPage {
     id: root
 
-    title: qsTrc("preferences", "Welcome screen")
+    SavePreferencesModel {
+        id: preferencesModel
+    }
 
-    required property GeneralPreferencesModel model
+    Component.onCompleted: {
+        preferencesModel.load()
+    }
 
-    rowSpacing: 16
-
-    CheckBox {
-        id: checkbox
-
+    Column {
         width: parent.width
+        spacing: root.sectionsSpacing
 
-        text: qsTrc("preferences", "Show welcome screen when MuseScore Studio launches")
-        checked: root.model.showWelcomeDialog
+        AutoSaveSection {
+            isAutoSaveEnabled: preferencesModel.isAutoSaveEnabled
+            autoSaveInterval: preferencesModel.autoSaveInterval
 
-        navigation.name: checkbox.text
-        navigation.panel: root.navigation
+            navigation.section: root.navigationSection
+            navigation.order: root.navigationOrderStart + 1
 
-        onClicked: {
-            root.model.showWelcomeDialog = !root.model.showWelcomeDialog
+            onAutoSaveEnabledChanged: function(enabled) {
+                preferencesModel.isAutoSaveEnabled = enabled
+            }
+
+            onIntervalChanged: function(minutes) {
+                preferencesModel.autoSaveInterval = minutes
+            }
         }
     }
 }

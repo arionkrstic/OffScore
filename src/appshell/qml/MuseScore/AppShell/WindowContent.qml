@@ -31,8 +31,6 @@ import MuseScore.AppShell
 
 import "./HomePage"
 import "./NotationPage"
-import "./NotationReviewPage"
-import "./PublishPage"
 import "./DevTools"
 
 DockWindow {
@@ -102,14 +100,6 @@ DockWindow {
         },
 
         NotationPage {
-            topToolbarKeyNavSec: topToolbarKeyNavSec
-        },
-
-        NotationReviewPage {
-            topToolbarKeyNavSec: topToolbarKeyNavSec
-        },
-
-        PublishPage {
             topToolbarKeyNavSec: topToolbarKeyNavSec
         },
 

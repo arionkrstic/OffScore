@@ -37,13 +37,6 @@ BaseSection {
     property bool restartRequired: false
 
     signal languageSelected(string languageCode)
-    signal checkForUpdateRequested()
-
-    function setUpdateProgress(current, total, status) {
-        progressBtn.to = total
-        progressBtn.value = current
-        progressBtn.progressStatus = status
-    }
 
     Row {
         spacing: 12
@@ -68,22 +61,6 @@ BaseSection {
 
             onActivated: function(index, value) {
                 root.languageSelected(value)
-            }
-        }
-
-        ProgressButton {
-            id: progressBtn
-
-            anchors.verticalCenter: parent.verticalCenter
-
-            text: qsTrc("preferences", "Check for language updates")
-
-            navigationName: "CheckForUpdate"
-            navigationPanel: root.navigation
-            navigationColumn: 2
-
-            onClicked: {
-                root.checkForUpdateRequested()
             }
         }
     }

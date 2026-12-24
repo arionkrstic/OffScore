@@ -615,35 +615,4 @@ DockPage {
             id: content
         }
     }
-
-    tours: [
-        {
-            "eventCode": "online_sounds_added",
-            "tour": {
-                "id": "online-sounds-first-use",
-                "steps": [
-                    {
-                        "title": qsTrc("playback", "This sound processes online"),
-                        "description": qsTrc("playback", "Audio is processed in the background while you work. To trigger processing yourself, turn off automatic processing in Preferences > Audio & MIDI > Online sounds."),
-                        "controlUri": "control://NotationStatusBar/NotationStatusBar/OnlineSoundsStatusView",
-                        "previewImageOrGifUrl": "qrc:/resources/OnlineSoundsPreview.gif",
-                        "videoExplanationUrl": "https://youtu.be/hQ4YqmHM3BE?utm_source=mss-app-yt-4.6-cantai&utm_medium=mss-app-yt-4.6-cantai&utm_campaign=mss-app-yt-4.6-cantai"
-                    }
-                ]
-            }
-        },
-        {
-            "eventCode": "online_sounds_manual_processing_allowed",
-            "tour": {
-                "id": "online-sounds-manual-process",
-                "steps": [
-                    {
-                        "title": qsTrc("playback", "Online sounds"),
-                        "description": qsTrc("playback", "Click to manually process online sounds."),
-                        "controlUri": "control://NotationStatusBar/NotationStatusBar/OnlineSoundsStatusView",
-                    }
-                ]
-            }
-        },
-    ]
 }
