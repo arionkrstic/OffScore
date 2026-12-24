@@ -29,6 +29,7 @@
 #include <QJsonObject>
 #include <QJsonParseError>
 #include <QQmlEngine>
+#include <QTimer>
 #include <QTranslator>
 
 #include "languageserrors.h"
@@ -308,6 +309,18 @@ Ret LanguagesService::loadLanguage(Language& lang)
 
 Progress LanguagesService::update(const QString& languageCode)
 {
+#if defined(Q_OS_LINUX)
+    Q_UNUSED(languageCode);
+    // Preferences subscribes to finished() only after update() returns.
+    Progress progress;
+    progress.start();
+    QTimer::singleShot(0, [progress]() mutable {
+        if (!progress.isCanceled()) {
+            progress.finish(muse::make_ret(Ret::Code::NotSupported));
+        }
+    });
+    return progress;
+#else
     QString effectiveLanguageCode = this->effectiveLanguageCode(languageCode);
     IF_ASSERT_FAILED(!effectiveLanguageCode.isEmpty()) {
         return {};
@@ -362,6 +375,7 @@ Progress LanguagesService::update(const QString& languageCode)
     checkUpdateAvailable(effectiveLanguageCode, updateCheckFinished);
 
     return progress;
+#endif
 }
 
 bool LanguagesService::restartRequiredToApplyLanguage() const

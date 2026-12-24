@@ -36,7 +36,9 @@ static const Settings::Key LANGUAGE_KEY("languages", "language");
 
 void LanguagesConfiguration::init()
 {
+#if !defined(Q_OS_LINUX)
     m_config = ConfigReader::read(":/configs/languages.cfg");
+#endif
 
     settings()->setDefaultValue(LANGUAGE_KEY, Val(SYSTEM_LANGUAGE_CODE.toStdString()));
     settings()->valueChanged(LANGUAGE_KEY).onReceive(nullptr, [this](const Val& val) {
@@ -61,13 +63,22 @@ void LanguagesConfiguration::setCurrentLanguageCode(const QString& languageCode)
 
 QUrl LanguagesConfiguration::languagesUpdateUrl() const
 {
+#if defined(Q_OS_LINUX)
+    return {};
+#else
     return QUrl(m_config.value("server_url").toQString() + "details.json");
+#endif
 }
 
 QUrl LanguagesConfiguration::languageFileServerUrl(const QString& languageCode) const
 {
+#if defined(Q_OS_LINUX)
+    Q_UNUSED(languageCode);
+    return {};
+#else
     TRACEFUNC;
     return QUrl(m_config.value("server_url").toQString() + QString("locale_%1.zip").arg(languageCode));
+#endif
 }
 
 io::path_t LanguagesConfiguration::languagesAppDataPath() const
